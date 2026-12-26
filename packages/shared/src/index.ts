@@ -15,9 +15,9 @@ export const Vec3 = z.tuple([num, num, num])
 export const CameraBookmark = z.strictObject({ position: Vec3, target: Vec3, zoom: num.positive() })
 export const Rect = z.strictObject({ x: num, y: num, width: num, height: num })
 export const Viewport = z.strictObject({ width: num, height: num, scrollX: num, scrollY: num })
-export const Asset = z.strictObject({
-  name: label, path: z.string().regex(/^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$/),
-})
+const fontPath = z.string().regex(/^[a-f0-9]{64}\.(woff2|ttf|otf)$/i)
+const imagePath = z.string().regex(/^[a-f0-9]{64}\.(png|jpe?g|gif|webp|avif|bmp)$/i)
+export const Asset = z.strictObject({ name: label, path: z.union([fontPath, imagePath]) })
 export const Geometry = z.strictObject({
   before: Rect, after: Rect, delta: Rect, handlesUsed: z.array(label), viewport: Viewport,
 })
@@ -32,12 +32,12 @@ export const ThreeTarget = z.strictObject({
 export const Target = z.discriminatedUnion('kind', [DomTarget, ThreeTarget])
 const color = z.string().regex(/^#[0-9a-f]{6}$/i)
 export const Typography = z.strictObject({
-  fontFamily: label, uploadedFont: Asset, fontSize: num, fontWeight: num,
+  fontFamily: label, uploadedFont: Asset.extend({ path: fontPath }), fontSize: num, fontWeight: num,
   fontStyle: z.enum(['normal', 'italic']), textTransform: z.enum(['none', 'uppercase']),
   letterSpacing: num, lineHeight: num, color,
 }).partial()
 export const Media = z.strictObject({
-  src: z.string(), replacedSrc: Asset, zoom: num.positive(), objectPosition: z.tuple([num,num]),
+  src: z.string(), replacedSrc: Asset.extend({ path: imagePath }), zoom: num.positive(), objectPosition: z.tuple([num,num]),
   objectFit: z.enum(['cover', 'contain']), borderRadius: num, opacity: num.min(0).max(1),
 }).partial()
 export const Layout = z.strictObject({
@@ -52,7 +52,9 @@ export const PropertyDiff = z.strictObject({
 export const PinRecord = z.strictObject({
   id: label, slug: Slug, status: Status, color: Color, tags: z.array(Slug), comment: z.string(),
   target: Target, geometry: Geometry, propertyDiff: PropertyDiff,
-})
+}).refine(({ target, propertyDiff: diff }) => target.kind === 'web-dom'
+  ? diff.transform3d === undefined
+  : !diff.typography && !diff.layout && !diff.media, 'Property diff must match the target kind')
 export const Pins = z.array(PinRecord)
 export const DaemonMessage = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('pins'), pins: Pins }),

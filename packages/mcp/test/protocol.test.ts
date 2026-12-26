@@ -14,6 +14,7 @@ import { httpServer } from '../src/http'
 import { exportPatch } from '../src/patch'
 import { Store } from '../src/store'
 
+const fontFile = 'a'.repeat(64) + '.otf'
 const headline: PinRecord = {
   id: '1', slug: 'headline', status: 'open', color: 'cobalt', tags: ['layout', 'typography'], comment: 'Widen',
   target: { kind: 'web-dom', selector: '#hero', tagName: 'H1', sourceHint: 'example.tsx:2' },
@@ -23,7 +24,7 @@ const headline: PinRecord = {
     viewport: { width: 900, height: 500, scrollX: 0, scrollY: 0 },
   },
   propertyDiff: {
-    typography: { fontFamily: 'Book', uploadedFont: { name: 'Book.otf', path: 'body.otf' }, fontSize: 24 },
+    typography: { fontFamily: 'Book', uploadedFont: { name: 'Book.otf', path: fontFile }, fontSize: 24 },
     layout: { margin: 0 },
   },
 }
@@ -123,14 +124,14 @@ test('stdio discovers all families, reads DOM and 3D, calls all tools, isolates 
   assert.deepEqual(await tool('get_batch_by_tag', { tag: 'typography' }), { pins: [headline] })
   const detail = await tool('get_pin', slug)
   assert.deepEqual(detail.pin, headline)
-  assert.deepEqual(detail.stagedPaths, { font: join(homedir(), '.pinpoint', 'assets', 'body.otf') })
+  assert.deepEqual(detail.stagedPaths, { font: join(homedir(), '.pinpoint', 'assets', fontFile) })
   assert.match(String(detail.summary), /Δw 20.*typography.fontSize/)
   assert.equal((await call('get_pin', { slug: '@bad' })).isError, true)
   assert.deepEqual(await tool('export_css_patch', { slug: 'lever' }), { target: mesh.target, transform3d: mesh.propertyDiff.transform3d })
   const patch = await tool('export_css_patch', slug)
   assert.equal(patch.css, `@font-face {
   font-family: "Book";
-  src: url("./assets/body.otf");
+  src: url("./assets/${fontFile}");
 }
 #hero {
   box-sizing: border-box;

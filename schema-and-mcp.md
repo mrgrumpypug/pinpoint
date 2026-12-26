@@ -6,7 +6,7 @@ The wire format is camelCase JSON. The executable definition is `packages/shared
 type Vec3 = [number, number, number]
 type CameraBookmark = { position: Vec3, target: Vec3, zoom: number }
 type Rect = { x: number, y: number, width: number, height: number }
-type Asset = { name: string, path: string } // path is a staged basename, no directories
+type Asset = { name: string, path: string } // basename <sha256>.<extension>, no directories
 type PinRecord = {
   id: string, slug: string, status: 'open' | 'resolved',
   color: 'vermilion' | 'cobalt' | 'ochre' | 'sage' | 'slate',
@@ -47,7 +47,7 @@ HTTP at `http://127.0.0.1:47821`. Use JSON bodies and JSON responses except asse
 | GET | /assets/{path} | → staged bytes |
 | WS | /ws | server sends JSON {type:"pins",pins:PinRecord[]} on change or {type:"toggle"} on hotkey |
 
-`PINPOINT_WORKSPACE` sets the workspace. Default is launch directory. Staging uses `~/.pinpoint/assets/`. HTTP is for local tools and trusted origins only. The optional headless mode must not require a webview.
+`PINPOINT_WORKSPACE` sets the workspace. Default is launch directory. Staging uses `~/.pinpoint/assets/`. HTTP is for local tools and trusted origins only. Headless mode does not require a webview. A patch path is relative to the workspace. For meshes the `css` response string contains the serialized JSON patch. The server stages WOFF2, TTF, OTF, PNG, JPEG, GIF, WebP, AVIF or BMP bytes. DOM targets accept typography, media and layout fields. Mesh targets accept transform3d only.
 
 ## MCP stdio
 
