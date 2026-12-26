@@ -1,0 +1,41 @@
+{
+  "name": "pinpoint",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "packageManager": "pnpm@11.24.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test \"packages/**/*.test.ts\" \"src/**/*.test.ts\"",
+    "build": "pnpm build:mcp && vite build",
+    "build:mcp": "pnpm --filter @pinpoint/mcp build",
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "playground": "node scripts/playground.mjs",
+    "desktop": "node scripts/playground.mjs --desktop",
+    "smoke": "playwright test",
+    "licenses": "node scripts/check-licenses.mjs"
+  },
+  "dependencies": {
+    "@pinpoint/shared": "workspace:*",
+    "@pinpoint/bridge": "workspace:*",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "@tailwindcss/vite": "^4.2.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.188.0",
+    "tailwindcss": "^4.2.0",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0"
+  }
+}

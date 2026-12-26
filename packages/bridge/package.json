@@ -1,0 +1,12 @@
+{
+  "name": "@pinpoint/bridge",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@pinpoint/shared": "workspace:*",
+    "three": "^0.188.0"
+  }
+}
