@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pinpoint is a local visual inspector for web pages, Windows controls and 3D surfaces. Save the exact target, edit and note. Export a patch or share it with a coding agent via MCP.">
+  <meta name="theme-color" content="#f6f4ef">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Pinpoint · Local visual inspector</title>
+  <link rel="icon" type="image/svg+xml" href="./reticle.svg">
+  <link rel="stylesheet" href="./pinpoint.css">
+  <script defer src="./pinpoint.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="shell">
+    <a class="brand" href="./index.html"><img src="./reticle.svg" width="37" height="37" alt="">Pinpoint</a>
+    <nav aria-label="Main"><a href="#features">Features</a><a href="#install">Install</a><a href="https://github.com/mrgrumpypug/pinpoint#readme">Docs</a></nav>
+    <a class="button secondary repo" href="https://github.com/mrgrumpypug/pinpoint">GitHub <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></a>
+  </header>
+  <main id="main">
+    <section class="hero shell" aria-label="Pinpoint overview">
+      <div class="intro">
+        <a class="release" href="#targets"><span class="version">v0.2</span> Now with Windows UIA &amp; Blender <span aria-hidden="true">→</span></a>
+        <h1>Pin it.<br>Pass it on<span>.</span></h1>
+        <p>Select a web element, Windows control or 3D surface. Pinpoint keeps the exact target and your edits together in one local <code>@mention</code>.</p>
+        <div class="actions">
+          <a class="button primary" href="#install">Get Pinpoint <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14m-6-6 6 6 6-6"/></svg></a>
+          <a class="button secondary" href="#features">See the tools</a>
+        </div>
+        <div class="offline"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="8" width="12" height="9.5" rx="2.5"/><path d="M6.5 8V5.8a3.5 3.5 0 0 1 7 0V8M10 12v2"/></svg> Works offline after setup. No AI required.</div>
+      </div>
+      <div class="demo" aria-label="Interactive pin sample">
+        <div class="field" id="field">
+          <div class="sample" id="sample">
+            <img id="pushpin" src="./art/vermilion.png" alt="Vermilion pushpin with a raised reticle" width="720" height="720" draggable="false" fetchpriority="high">
+            <button type="button" class="handle" aria-label="Resize sample" aria-describedby="hint">
+              <i></i><i></i><i></i><i></i><b></b><b></b><b></b><b></b>
+            </button>
+            <button class="slug" type="button" aria-label="View @pushpin record" aria-haspopup="dialog">@pushpin <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3 10 8l-5 5"/></svg></button>
+            <output id="dimensions" for="pushpin"></output>
+          </div>
+        </div>
+        <div class="tools" role="group" aria-label="Try the sample controls">
+          <div class="colors" role="group" aria-label="Pin color">
+            <button aria-pressed="true" aria-label="Vermilion" title="Vermilion"></button>
+            <button aria-pressed="false" aria-label="Cobalt" title="Cobalt"></button>
+            <button aria-pressed="false" aria-label="Ochre" title="Ochre"></button>
+            <button aria-pressed="false" aria-label="Sage" title="Sage"></button>
+            <button aria-pressed="false" aria-label="Slate" title="Slate"></button>
+          </div>
+          <div class="zoom">
+            <button id="smaller" aria-label="Zoom out" title="Zoom out">−</button>
+            <output id="zoom">100%</output>
+            <button id="bigger" aria-label="Zoom in" title="Zoom in">+</button>
+          </div>
+          <button id="reset" title="Reset sample" aria-label="Reset sample"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.3 8a7 7 0 1 1 1.4 7M3.3 3v5h5"/></svg></button>
+        </div>
+        <p id="hint">Drag to resize or tap <button type="button" aria-haspopup="dialog">@pushpin</button> to see the record.</p>
+        <noscript>Enable JavaScript to try the sample controls.</noscript>
+      </div>
+    </section>
+    <div class="shell targets" id="targets" aria-label="Supported targets">
+      <a href="#web"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M3 9h18M6 6.5h.2M9 6.5h.2M9.5 13 7 15l2.5 2m5-4 2.5 2-2.5 2"/></svg>Web DOM</a>
+      <a href="#three"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M8 4.8l9 4.5-9 5-4.9-2.6m5 2.6v5.3"/></svg>Three.js</a>
+      <a href="#windows"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3" width="18" height="15" rx="3"/><path d="M3 8h17"/><path d="m12 12 3 10 2.2-4.4 4.6-2.2z" fill="#f6f4ef"/></svg>Windows UIA</a>
+      <a href="#blender"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-32 12 12)"/><circle cx="12" cy="12" r="8.5"/><path d="m3.3 5.3 1.6 1.6M18.5 17.5l2 2"/></svg>Blender</a>
+      <a href="#mcp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14 3 16a3.6 3.6 0 0 0 5 5l4-4a3.6 3.6 0 0 0 0-5m7-2 2-2a3.6 3.6 0 0 0-5-5l-4 4a3.6 3.6 0 0 0 0 5M8 16l8-8"/></svg>MCP</a>
+    </div>
+    <section class="shell feature" id="features">
+      <div class="kicker">Inside the Playground</div>
+      <h2>Make “this one” specific.</h2>
+      <p>Right-click the headline. Name it <code>@hero-title</code>. Drag an edge 24 pixels and Pinpoint records the selector, the original bounds and exactly what moved.</p>
+      <figure>
+        <img src="./art/playground.png" alt="The real Pinpoint Playground with the Helix 50 heading selected, resize handles, note editor and 3D lens" loading="lazy">
+        <figcaption>Pinpoint Playground <span>Local session · Web and 3D</span></figcaption>
+      </figure>
+      <div class="pairs">
+        <div>
+          <h3>Choose a target</h3>
+          <details id="web" open><summary>Web elements</summary><p>Inspect a page you control. Move or resize with eight handles, drop in a font, change spacing, replace an image or adjust its focal point. Save the selector and an optional source hint.</p></details>
+          <details id="three"><summary>Three.js meshes</summary><p>Pick a surface on a connected scene. Scale or rotate the mesh, change its color, toggle wireframe and bookmark the camera. The note follows its local point as you orbit.</p></details>
+          <details id="windows"><summary>Windows controls</summary><p>In the Windows desktop app, hover a control and press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>U</kbd>. Review its accessible identity and bounds before saving. Locate checks the original window and highlights the control if it still matches. Captures are read-only.</p></details>
+          <details id="blender"><summary>Blender surfaces</summary><p>Use the separate <a href="https://github.com/mrgrumpypug/pinpoint-blender">Blender panel</a> to pin a mesh face, return to its view and review a scale or XYZ rotation. Apply in Blender when ready. Save the scene yourself.</p></details>
+        </div>
+        <div>
+          <h3>Keep the context</h3>
+          <details open><summary>Spatial notes</summary><p>Give each pin a name, color, tags and comment. Copy the mention, find it in Pins and see resolved work turn sage. Review the saved data as JSON, even if a target disappears.</p></details>
+          <details><summary>Local patches</summary><p>Direct Writeback exports CSS and referenced assets for web pages. Export JSON for controls and 3D targets. Generated files stay in <code>.pinpoint/patches/</code>, separate from your source.</p></details>
+          <details id="mcp"><summary>Optional MCP bridge</summary><p>Connect an MCP client such as Antigravity, Cursor or Codex. List pins by tag, status, color or target, read named resources, preview patches and resolve work. Mention support depends on the client.</p></details>
+          <details><summary>Privacy and access</summary><p>Pinpoint reads page, accessibility or scene data directly. No OCR, screenshots or model calls. Allow only trusted development pages and clients. They can read saved notes and labels. A connected editor may share data under its own settings.</p></details>
+        </div>
+      </div>
+    </section>
+    <section class="shell install" id="install">
+      <div>
+        <div class="kicker">Get started</div>
+        <h2>Open the Playground.</h2>
+        <p>Install Git, Node.js 24 and stable Rust with a native linker. Run these commands in a new directory. The first launch installs dependencies and builds the local host.</p>
+        <a class="guide" href="https://github.com/mrgrumpypug/pinpoint#open-the-playground">Full setup guide ↗</a>
+      </div>
+      <div>
+        <div class="platform">
+          <button aria-pressed="true" data-os="windows">Windows</button>
+          <button aria-pressed="false" data-os="unix">macOS / Linux</button>
+        </div>
+        <div class="commands">
+          <pre><code id="command">git clone https://github.com/mrgrumpypug/pinpoint.git
+cd pinpoint
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1</code></pre>
+          <button class="button" id="copy">Copy commands</button>
+        </div>
+        <p class="terms">Source-available. Read the <a href="https://github.com/mrgrumpypug/pinpoint/blob/main/LICENSE.md">license and exclusions</a> before use. Commercial use requires a separate written agreement.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="shell"><span>© 2026 Filip Pfeifer</span><a href="https://github.com/mrgrumpypug/pinpoint">Repository</a><a href="https://github.com/mrgrumpypug/pinpoint/blob/main/schema-and-mcp.md">Protocol</a><a href="https://github.com/mrgrumpypug/pinpoint/blob/main/LICENSE.md">License</a></footer>
+  <dialog aria-labelledby="sample-title">
+    <div><h2 id="sample-title">@pushpin</h2><button aria-label="Close record" id="close">×</button></div>
+    <p>Sample record for this page only. Change the size or color to update it. Nothing is saved or sent to a local app.</p>
+    <pre tabindex="0"><code id="record"></code></pre>
+    <button class="button primary" id="copy-record">Copy JSON</button>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,137 @@
+[
+  {
+    "id": "win-fixture",
+    "slug": "print-button",
+    "status": "open",
+    "color": "slate",
+    "tags": [
+      "uia"
+    ],
+    "comment": "Check margin",
+    "target": {
+      "kind": "windows-uia",
+      "version": 1,
+      "processId": 567,
+      "executable": "Draft.exe",
+      "windowClass": "PrintDialog",
+      "windowHandle": "0x2a",
+      "runtimeId": [42, -1],
+      "path": [
+        {
+          "automationId": "",
+          "className": "PrintDialog",
+          "controlType": 50032,
+          "name": "",
+          "index": 0
+        },
+        {
+          "automationId": "print",
+          "className": "Button",
+          "controlType": 50000,
+          "name": "Print",
+          "index": 0
+        }
+      ],
+      "dpi": 144,
+      "physicalBounds": {
+        "x": -600,
+        "y": 72,
+        "width": 180,
+        "height": 48
+      }
+    },
+    "geometry": {
+      "before": {
+        "x": -400,
+        "y": 48,
+        "width": 120,
+        "height": 32
+      },
+      "after": {
+        "x": -400,
+        "y": 48,
+        "width": 120,
+        "height": 32
+      },
+      "delta": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      "handlesUsed": [],
+      "viewport": {
+        "width": 1280,
+        "height": 720,
+        "scrollX": 0,
+        "scrollY": 0
+      }
+    },
+    "propertyDiff": {}
+  },
+  {
+    "id": "blender-fixture",
+    "slug": "bearing-rim",
+    "status": "open",
+    "color": "vermilion",
+    "tags": [
+      "blender",
+      "3d"
+    ],
+    "comment": "Match rim",
+    "target": {
+      "kind": "blender-3d",
+      "version": 1,
+      "sceneName": "Fixture",
+      "sceneId": "167f4b24-cb09-432f-b940-cf8ba5050315",
+      "objectName": "Bearing",
+      "objectId": "b62d45b7-586e-435b-a6cc-e05492d4ddbf",
+      "objectPath": "/Housing/Bearing",
+      "meshName": "BearingMesh",
+      "faceIndex": 7,
+      "worldPoint": [4, 0, 9],
+      "localPoint": [1, 0, 0],
+      "normal": [0, 0, 1],
+      "objectTransform": { "scale": [1, 1, 1], "rotation": [0, 0, 0] },
+      "viewBookmark": {
+        "location": [4, 0, 8],
+        "rotation": [1, 0, 0, 0],
+        "distance": 8,
+        "lens": 50,
+        "perspective": "PERSP"
+      }
+    },
+    "geometry": {
+      "before": {
+        "x": 285,
+        "y": 315,
+        "width": 1,
+        "height": 1
+      },
+      "after": {
+        "x": 285,
+        "y": 315,
+        "width": 1,
+        "height": 1
+      },
+      "delta": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      "handlesUsed": [],
+      "viewport": {
+        "width": 1280,
+        "height": 720,
+        "scrollX": 0,
+        "scrollY": 0
+      }
+    },
+    "propertyDiff": {
+      "transform3d": {
+        "scale": [1, 1, 1.25]
+      }
+    }
+  }
+]

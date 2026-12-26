@@ -68,12 +68,15 @@ async function waitForHealth(child, workspace) {
 }
 
 export async function startPlayground({
-  desktop = false, open = false, workspace = process.env.PINPOINT_WORKSPACE || root, home,
+  desktop = false, open = false, workspace = process.env.PINPOINT_WORKSPACE || root, home, watch = true,
 } = {}) {
   const directory = await realpath(workspace)
   await Promise.all([ensureFreePort(5173), ensureFreePort(47821)])
   const executable = await buildHost(desktop)
-  const vite = await createServer({ root, server: { host, port: 5173, strictPort: true, open: false } })
+  const vite = await createServer({ root, server: {
+    host, port: 5173, strictPort: true, open: false,
+    ...(!watch && { watch: null, hmr: false }),
+  } })
   let child
   let closing
   function killHost() {
@@ -106,7 +109,7 @@ export async function startPlayground({
     if (!desktop) await vite.listen()
     vite.printUrls()
     if (!desktop && open) vite.openBrowser()
-    return { stop, closed }
+    return { stop, closed, pid: child.pid }
   } catch (error) {
     await stop()
     throw error

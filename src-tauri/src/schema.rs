@@ -3,10 +3,10 @@ use serde::{Deserialize, Serialize};
 pub type Vec3 = [f64; 3];
 
 macro_rules! record {
-    ($name:ident { $($key:ident: $ty:ty),* $(,)? }) => {
+    ($name:ident { $($(#[$attr:meta])* $key:ident: $ty:ty),* $(,)? }) => {
         #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
         #[serde(rename_all = "camelCase", deny_unknown_fields)]
-        pub struct $name { $(pub $key: $ty),* }
+        pub struct $name { $($(#[$attr])* pub $key: $ty),* }
     };
 }
 
@@ -65,9 +65,67 @@ record!(Asset {
     path: String
 });
 
+record!(UiaNode {
+    automation_id: String,
+    class_name: String,
+    control_type: i32,
+    name: String,
+    index: u32
+});
+record!(WindowsUiaTarget {
+    version: u8,
+    process_id: u32,
+    executable: String,
+    window_class: String,
+    window_handle: String,
+    runtime_id: Vec<i32>,
+    path: Vec<UiaNode>,
+    dpi: u32,
+    physical_bounds: Rect
+});
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "UPPERCASE")]
+pub enum Perspective {
+    Persp,
+    Ortho,
+    Camera,
+}
+record!(ViewBookmark {
+    location: Vec3,
+    rotation: [f64; 4],
+    distance: f64,
+    lens: f64,
+    perspective: Perspective
+});
+record!(ObjectTransform {
+    scale: Vec3,
+    rotation: Vec3
+});
+record!(BlenderTarget {
+    version: u8,
+    scene_name: String,
+    scene_id: String,
+    object_name: String,
+    object_id: String,
+    object_path: String,
+    mesh_name: String,
+    face_index: i32,
+    world_point: Vec3,
+    local_point: Vec3,
+    normal: Vec3,
+    view_bookmark: ViewBookmark,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    object_transform: Option<ObjectTransform>
+});
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "kind", rename_all_fields = "camelCase", deny_unknown_fields)]
 pub enum Target {
+    #[serde(rename = "windows-uia")]
+    WindowsUia(WindowsUiaTarget),
+    #[serde(rename = "blender-3d")]
+    Blender3d(BlenderTarget),
     #[serde(rename = "web-dom")]
     WebDom {
         selector: String,

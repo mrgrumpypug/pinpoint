@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import { cameraBookmark, elementType, restoreCamera, type Hit, type ThreeHit } from '@pinpoint/bridge'
 import type { Asset, PinRecord, PropertyDiff, Vec3 } from '@pinpoint/shared'
 import { stage } from './connection'
 import { Icon } from './icons'
-import { clamp } from './model'
+import { clamp, updateAxis } from './model'
 import { registerFont, type MeshMaterial } from './preview'
 
 type Setter<T> = (value: T) => void
@@ -19,19 +19,21 @@ function hex(rgb: string) {
   return channels ? '#' + channels.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('') : '#000000'
 }
 
-function Scalar({ label, value, change, step = 1, unit, min = 0, max = 100000 }: Field<number> & {
-  step?: number, unit?: string, min?: number, max?: number,
+function Scalar({ label, value, change, step = 1, unit, min = 0, max = 100000, axis }: Field<number> & {
+  step?: number, unit?: string, min?: number | null, max?: number | null, axis?: string,
 }) {
   const [typing, setTyping] = useState<string>()
-  return <label className="control">{label}
+  const display = Math.abs(value) < .001 ? value.toPrecision(3) : value.toFixed(3)
+  return <label className="control">{!axis && label}
     <span className="number">
-      <input type="number" aria-label={label} step={step} min={min} max={max}
-        value={typing ?? Number(value.toFixed(3))}
+      {axis && <span className="axis">{axis}</span>}
+      <input type="number" aria-label={label} step={step} min={min ?? undefined} max={max ?? undefined}
+        value={typing ?? Number(display)} title={String(value) + (unit || '')}
         onBlur={() => setTyping(undefined)}
         onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
         onChange={e => {
           setTyping(e.target.value)
-          if (e.target.value) change(clamp(e.target.valueAsNumber, min, max))
+          if (Number.isFinite(e.target.valueAsNumber)) change(clamp(e.target.valueAsNumber, min ?? -Infinity, max ?? Infinity))
         }} />
       {unit && <span>{unit}</span>}
     </span>
@@ -41,7 +43,9 @@ function Scalar({ label, value, change, step = 1, unit, min = 0, max = 100000 }:
 function Slider({ label, value, change, min = 0, max = 100 }: Field<number> & {min?: number, max?: number}) {
   return <label className="slider">
     <span>{label}</span>
-    <input type="range" min={min} max={max} value={value} aria-label={label} onChange={e => change(e.target.valueAsNumber)} />
+    <input type="range" min={min} max={max} value={value} aria-label={label} aria-valuetext={Math.round(value) + '%'}
+      style={{ '--progress': (value - min) * 100 / (max - min) + '%' } as CSSProperties}
+      onChange={e => change(e.target.valueAsNumber)} />
     <output>{Math.round(value)}%</output>
   </label>
 }
@@ -96,6 +100,26 @@ function Upload({ font, name, apply }: { font?: boolean, name?: string, apply: (
   </div>
 }
 
+export function TransformFields({ scale, rotation, change, adapter }: {
+  scale: Vec3, rotation: Vec3, change: Setter<PropertyDiff>, adapter: 'threejs-3d' | 'blender-3d',
+}) {
+  const blender = adapter === 'blender-3d'
+  function vector(kind: 'scale'|'rotation', values: Vec3) {
+    const degrees = kind === 'rotation'
+    const title = degrees ? 'Rotation' : 'Scale'
+    return <div>
+      <span className="label">{title}{degrees && ' (°)'}</span>
+      <div className="fields triple">
+        {values.map((v, i) => <Scalar key={i} label={title + ' ' + 'XYZ'[i]} axis={'XYZ'[i]}
+          min={blender ? null : degrees ? -3600 : 0.001} max={blender ? null : 100000}
+          step={degrees ? 1 : 0.05} value={degrees ? v * (180 / Math.PI) : v}
+          change={n => change({ transform3d: { [kind]: updateAxis(kind, values, i, n) } })} />)}
+      </div>
+    </div>
+  }
+  return <>{vector('scale', scale)}{vector('rotation', rotation)}</>
+}
+
 function MeshControls({ hit, pin, edit, change }: {
   hit: ThreeHit, pin: PinRecord, edit: Setter<Partial<PinRecord>>, change: Setter<PropertyDiff>,
 }) {
@@ -103,27 +127,9 @@ function MeshControls({ hit, pin, edit, change }: {
   const mat: MeshMaterial = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material
   const diff = pin.propertyDiff.transform3d ?? {}
   const [captured, setCaptured] = useState(false)
-  const scale = diff.scale ?? mesh.scale.toArray()
-  const rotation = diff.rotation ?? [mesh.rotation.x, mesh.rotation.y, mesh.rotation.z]
-  function vector(kind: 'scale'|'rotation', values: Vec3) {
-    const degrees = kind === 'rotation'
-    const title = degrees ? 'Rotation' : 'Scale'
-    return <div>
-      <span className="label">{title}{degrees && ' (°)'}</span>
-      <div className="fields triple">
-        {values.map((v, i) => <Scalar key={i} label={title + ' ' + 'XYZ'[i]}
-          min={degrees ? -3600 : 0.001} step={degrees ? 1 : 0.05} value={degrees ? v * 180 / Math.PI : v}
-          change={n => {
-            const next: Vec3 = [...values]
-            next[i] = degrees ? n * Math.PI / 180 : n
-            change({ transform3d: { [kind]: next } })
-          }} />)}
-      </div>
-    </div>
-  }
   return <>
-    {vector('scale', scale)}
-    {vector('rotation', rotation)}
+    <TransformFields adapter="threejs-3d" change={change} scale={diff.scale ?? mesh.scale.toArray()}
+      rotation={diff.rotation ?? [mesh.rotation.x, mesh.rotation.y, mesh.rotation.z]} />
     {mat.color && <ColorInput label="Material color" value={diff.color ?? '#' + mat.color.getHexString()}
       change={color => change({ transform3d: { color } })} />}
     {'wireframe' in mat && <label className="flex items-center justify-between">Wireframe

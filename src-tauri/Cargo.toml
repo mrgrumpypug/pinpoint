@@ -1,13 +1,13 @@
 [package]
 name = "pinpoint"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 publish = false
 license-file = "../LICENSE.md"
 
 [features]
 default = ["desktop"]
-desktop = ["dep:tauri", "dep:tauri-plugin-global-shortcut", "dep:tauri-build"]
+desktop = ["dep:tauri", "dep:tauri-plugin-global-shortcut", "dep:tauri-build", "dep:windows"]
 custom-protocol = ["desktop", "tauri/custom-protocol"]
 
 [build-dependencies]
@@ -17,12 +17,24 @@ tauri-build = { version = "2", optional = true }
 tauri = { version = "2", optional = true }
 tauri-plugin-global-shortcut = { version = "2", optional = true }
 axum = { version = "0.8", features = ["ws"] }
-tokio = { version = "1", features = ["macros","rt-multi-thread","sync","net","fs","io-util","signal"] }
+tokio = { version = "1", features = ["macros","rt-multi-thread","sync","net","fs","io-util","signal","time"] }
 tokio-util = { version = "0.7", features = ["io"] }
 futures-util = { version = "0.3", default-features = false }
 sha2 = "0.11"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", optional = true, features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_System_Com",
+  "Win32_System_Ole",
+  "Win32_System_Threading",
+  "Win32_UI_Accessibility",
+  "Win32_UI_HiDpi",
+  "Win32_UI_WindowsAndMessaging",
+] }
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }

@@ -11,7 +11,7 @@ use serde::Serialize;
 #[derive(Debug, Serialize)]
 pub struct Patch {
     pub path: String,
-    /// For a mesh this carries the JSON patch, not a fabricated CSS selector.
+    /// Non-DOM targets carry JSON in the original v0.1 response field.
     pub css: String,
 }
 
@@ -52,6 +52,65 @@ pub fn validate(pin: &PinRecord) -> Result<()> {
     }
     let diff = &pin.property_diff;
     match &pin.target {
+        Target::WindowsUia(uia) => {
+            let handle = uia
+                .window_handle
+                .strip_prefix("0x")
+                .unwrap_or(&uia.window_handle);
+            if uia.version != 1
+                || uia.process_id == 0
+                || uia.executable.trim().is_empty()
+                || uia.executable.contains(['/', '\\'])
+                || uia.window_class.trim().is_empty()
+                || handle.len() > 16
+                || !matches!(u64::from_str_radix(handle, 16), Ok(1..))
+                || !handle.bytes().all(|ch| ch.is_ascii_hexdigit())
+                || uia.dpi == 0
+                || uia.path.is_empty()
+                || uia.path.iter().any(|node| node.control_type <= 0)
+                || uia.physical_bounds.width <= 0.0
+                || uia.physical_bounds.height <= 0.0
+            {
+                return Err(Error::bad("Invalid Windows UI Automation anchor"));
+            }
+            if *diff != Default::default() {
+                return Err(Error::bad("Windows UI Automation pins are read-only"));
+            }
+        }
+        Target::Blender3d(target) => {
+            let view = &target.view_bookmark;
+            if target.version != 1
+                || [
+                    &target.scene_id,
+                    &target.scene_name,
+                    &target.object_id,
+                    &target.object_name,
+                    &target.object_path,
+                    &target.mesh_name,
+                ]
+                .iter()
+                .any(|s| s.trim().is_empty())
+                || target.face_index < 0
+                || target.normal == [0.0; 3]
+                || view.rotation == [0.0; 4]
+                || view.distance < 0.0
+                || view.lens <= 0.0
+            {
+                return Err(Error::bad("Invalid Blender anchor or view"));
+            }
+            if diff.typography.is_some() || diff.media.is_some() || diff.layout.is_some() {
+                return Err(Error::bad("A Blender pin cannot apply DOM properties"));
+            }
+            if diff.transform3d.as_ref().is_some_and(|change| {
+                target.object_transform.is_none()
+                    || change.color.is_some()
+                    || change.wireframe.is_some()
+            }) {
+                return Err(Error::bad(
+                    "Blender requires a transform snapshot and accepts only scale and rotation",
+                ));
+            }
+        }
         Target::WebDom {
             selector,
             tag_name,
@@ -136,10 +195,14 @@ pub fn render(pin: &PinRecord) -> Result<Patch> {
     let base = format!(".pinpoint/patches/{}", pin.slug);
     let diff = &pin.property_diff;
     let Target::WebDom { selector, .. } = &pin.target else {
-        let json = serde_json::json!({
-            "target": pin.target,
-            "transform3d": diff.transform3d.clone().unwrap_or_default()
-        });
+        let json = if matches!(pin.target, Target::WindowsUia(_)) {
+            serde_json::json!({ "target": pin.target, "geometry": pin.geometry })
+        } else {
+            serde_json::json!({
+                "target": pin.target,
+                "transform3d": diff.transform3d.clone().unwrap_or_default()
+            })
+        };
         return Ok(Patch {
             path: format!("{base}.json"),
             css: serde_json::to_string_pretty(&json)?,

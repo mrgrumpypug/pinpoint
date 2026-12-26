@@ -45,7 +45,7 @@ async function listen(server: Server) {
   return address.port
 }
 
-const newClient = () => new Client({ name: 'pinpoint-test', version: '0.1.0' })
+const newClient = () => new Client({ name: 'pinpoint-test', version: '0.2.0' })
 
 test('stdio discovers all families, reads DOM and 3D, calls all tools, isolates workspaces and recovers offline', async t => {
   const workspace = await mkdtemp(join(tmpdir(), 'pinpoint-mcp-'))
@@ -158,6 +158,19 @@ test('stdio discovers all families, reads DOM and 3D, calls all tools, isolates 
   assert.deepEqual(await tool('export_css_patch', slug), patch)
   assert.equal((await call('resolve_pin', slug)).isError, true)
   assert.deepEqual(JSON.parse(await readFile(file, 'utf8')), [headline])
+  const [win, blender] = JSON.parse(await readFile(new URL('../../../scripts/fixtures/native-pins.json', import.meta.url), 'utf8'))
+  await writeFile(file, JSON.stringify([headline, mesh, win, blender]))
+  assert.deepEqual(await read('pins/' + win.slug), win)
+  assert.deepEqual(await read('tags/blender'), [blender])
+  assert.deepEqual(await tool('list_pins', { kind: 'windows-uia' }), { pins: [win] })
+  assert.deepEqual(await tool('list_pins', { kind: 'blender-3d', tag: '3d' }), { pins: [blender] })
+  assert.equal((await call('list_pins', { kind: 'unknown' })).isError, true)
+  assert.match(String((await tool('get_pin', { slug: win.slug })).summary), /Draft.exe.*144 DPI/)
+  assert.match(String((await tool('get_pin', { slug: blender.slug })).summary), /Bearing.*Face 7/)
+  assert.deepEqual(await tool('export_css_patch', { slug: win.slug }), { target: win.target, geometry: win.geometry })
+  assert.deepEqual(await tool('export_css_patch', { slug: blender.slug }), {
+    target: blender.target, transform3d: blender.propertyDiff.transform3d,
+  })
   await writeFile(file, JSON.stringify([headline, headline]))
   await assert.rejects(read('pins'), /valid Pinpoint records/)
   await writeFile(file, '{"invalid":true}')

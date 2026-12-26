@@ -3,7 +3,7 @@ import test from 'node:test'
 import { PinRecord, type Geometry } from '@pinpoint/shared'
 import { raycast } from '@pinpoint/bridge'
 import { BoxGeometry, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene } from 'three'
-import { boxDelta, dragBox, HANDLES, slugError, uniqueSlug } from './model'
+import { boxDelta, dragBox, editorPosition, HANDLES, slugError, uniqueSlug } from './model'
 import { PreviewHistory, previewFor } from './preview'
 
 const box = { x: 10, y: 20, width: 30, height: 40 }
@@ -22,6 +22,19 @@ test('all eight handles keep their opposite edge anchored', () => {
     assert.equal(after.y + after.height, handle.includes('s') ? 62 : 60)
     assert.deepEqual(delta, boxDelta(box, after))
   }
+})
+
+test('editor placement leaves room for handles and stays inside a resized viewport', () => {
+  const view = { width: 1280, height: 720 }
+  const panel = { width: 308, height: 470 }
+  const selection = { x: 90, y: 180, width: 300, height: 90 }
+  assert.deepEqual(editorPosition(selection, panel, view), { left: 408, top: 166 })
+  assert.equal(editorPosition({ ...selection, x: 880 }, panel, view).left, 554)
+  assert.deepEqual(editorPosition(null, panel, view), { left: 964, top: 62 })
+  const compact = { width: 375, height: 620 }
+  assert.deepEqual(editorPosition(null, panel, compact, { left: 940, top: 200 }), { left: 59, top: 140 })
+  const collapsed = editorPosition(selection, { ...panel, height: 50 }, compact)
+  assert.ok(collapsed.top > selection.y + selection.height)
 })
 
 test('resize, move and repeated drags preserve initial geometry and signed deltas', () => {

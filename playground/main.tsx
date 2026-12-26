@@ -101,7 +101,7 @@ function Playground() {
     <PinpointHUD onPinsChange={setPins} onSelectionChange={setSelection}/>
     <main className="paper">
       <header className="masthead" data-pinpoint-ignore="">
-        <div>Playground <span className="mono">v0.1</span></div>
+        <div>Playground <span className="mono">v0.2</span></div>
         <p>Choose <strong>Inspect</strong> to edit a part. Right-click to leave a pin.</p>
       </header>
       <Specimen />

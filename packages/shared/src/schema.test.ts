@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { Asset, PinRecord, Target } from './index'
+import { Asset, PinRecord, Pins, Target, UiaCapture, UiaLocation } from './index'
 
 const rect = { x: 0, y: 0, width: 40, height: 16 }
 const pin = {
@@ -30,4 +31,42 @@ test('3D anchors need complete local and world coordinates', () => {
     cameraBookmark: { position: [1,0,2], target: [0,0,0], zoom: 1 } }
   assert.deepEqual(Target.parse(mesh), mesh)
   assert.equal(Target.safeParse({ ...mesh, localPoint: [1,2] }).success, false)
+})
+
+const fixtures = JSON.parse(readFileSync(new URL('../../../scripts/fixtures/native-pins.json', import.meta.url), 'utf8'))
+test('native snapshots round-trip alongside existing v0.1 pins without migrating them', () => {
+  const mixed = [pin, ...fixtures]
+  assert.deepEqual(Pins.parse(mixed), mixed)
+  for (const { target } of fixtures) {
+    assert.equal(Target.safeParse({ ...target, version: 2 }).success, false)
+  }
+})
+
+test('UIA anchors require positive DPI and explicit ancestry, and exclude editable values', () => {
+  const [native] = fixtures
+  const { target, geometry } = native
+  assert.ok(UiaCapture.safeParse({ target, geometry }).success)
+  assert.ok(UiaLocation.safeParse({ state: 'detached', reason: 'Window closed' }).success)
+  assert.ok(UiaLocation.safeParse({ state: 'attached', bounds: target.physicalBounds, dpi: 144 }).success)
+  for (const patch of [{ dpi: 0 }, { path: [] }, { value: 'private' }, { windowHandle: '0x0' }, { windowHandle: '0x00000000000000001' },
+    { executable: 'C:/Apps/Draft.exe' }, { path: [{ ...target.path[0], index: -1 }] }]) {
+    assert.equal(Target.safeParse({ ...target, ...patch }).success, false)
+  }
+  assert.equal(PinRecord.safeParse({ ...native, propertyDiff: { layout: { padding: 2 } } }).success, false)
+})
+
+test('Blender targets validate scene identity, projection, face and orientation', () => {
+  const { target, ...rest } = fixtures[1]
+  for (const patch of [{ sceneId: '' }, { objectId: '' }, { faceIndex: -1 }, { normal: [0,0,0] },
+    { viewBookmark: { ...target.viewBookmark, rotation: [0,0,0,0] } }]) {
+    assert.equal(Target.safeParse({ ...target, ...patch }).success, false)
+  }
+  assert.equal(PinRecord.safeParse({ ...rest, target, propertyDiff: { media: { opacity: 1 } } }).success, false)
+  const { objectTransform, ...readOnly } = target
+  assert.ok(objectTransform)
+  assert.ok(PinRecord.safeParse({ ...rest, target: readOnly, propertyDiff: {} }).success)
+  assert.equal(PinRecord.safeParse({ ...rest, target: readOnly }).success, false)
+  for (const transform3d of [{ color: '#f0f0f0' }, { wireframe: false }]) {
+    assert.equal(PinRecord.safeParse({ ...rest, target, propertyDiff: { transform3d } }).success, false)
+  }
 })

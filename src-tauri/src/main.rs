@@ -10,6 +10,8 @@ mod schema;
 mod store;
 #[cfg(test)]
 mod tests;
+#[cfg(all(windows, feature = "desktop"))]
+mod uia;
 
 use std::{env, io, net::TcpListener, path::PathBuf, sync::Arc};
 use store::Store;
@@ -58,9 +60,14 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
     let (listener, store) = start()?;
-    tauri::Builder::default()
-        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+    let builder =
+        tauri::Builder::default().plugin(tauri_plugin_global_shortcut::Builder::new().build());
+    #[cfg(windows)]
+    let builder = builder.invoke_handler(tauri::generate_handler![uia::locate_uia]);
+    builder
         .setup(move |app| {
+            #[cfg(windows)]
+            uia::install(app, store.clone())?;
             let events = store.toggles.clone();
             if let Err(e) = app
                 .global_shortcut()

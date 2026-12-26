@@ -19,3 +19,9 @@ The project owner authorized exceptions only for required transitive dependencie
 Run `node scripts/check-licenses.mjs` after a frozen installation. It reads installed pnpm production, development and optional dependencies and Cargo's locked all-target metadata. A missing license, malformed expression or unapproved required term fails the check. Platform-specific npm packages are checked on their corresponding CI runners. Inspect a path with `cargo tree --manifest-path src-tauri/Cargo.toml --target all -i CRATE`.
 
 This repository distributes Pinpoint source. It does not vendor these crates. Preserve third-party license notices and source availability for covered dependencies when preparing a binary distribution.
+
+## External Blender integration · 26 December 2026
+
+The owner approved GPL-3.0-or-later for the standalone [pinpoint-blender](https://github.com/mrgrumpypug/pinpoint-blender) panel and its tests only. That separate checkout contains the Blender Python API calls. The main project neither bundles those scripts nor adds a GPL dependency. Its optional launcher uses a local Blender executable and a separately installed script. The application exchanges [versioned JSON](../schema-and-mcp.md) over loopback. Keep the two projects and their distribution terms separate. See [Blender’s Python script FAQ](https://www.blender.org/support/faq/) and [license guidance](https://www.blender.org/about/license/).
+
+The landing page uses local CSS, system font fallbacks, original SVGs, original rendered pushpins and a capture of the project's own Playground. It includes no third-party analytics, brand artwork, font downloads or external runtime packages.

@@ -145,6 +145,89 @@ fn deterministic_css_and_mesh_patches() {
 }
 
 #[test]
+fn native_records_share_the_workspace_and_export_semantic_json() {
+    let pins: Vec<PinRecord> =
+        serde_json::from_str(include_str!("../../scripts/fixtures/native-pins.json")).unwrap();
+    let dir = Fixture::new();
+    let store = dir.store();
+    let dom = example();
+    store.upsert(dom.clone()).unwrap();
+    for pin in &pins {
+        store.upsert(pin.clone()).unwrap();
+        let patch = store.writeback(&pin.slug).unwrap();
+        assert_eq!(patch.path, format!(".pinpoint/patches/{}.json", pin.slug));
+        let written: Value = serde_json::from_str(&patch.css).unwrap();
+        assert_eq!(written["target"], json!(pin.target));
+        if matches!(pin.target, Target::WindowsUia(_)) {
+            assert_eq!(written["geometry"], json!(pin.geometry));
+            assert!(written.get("transform3d").is_none());
+        } else {
+            assert_eq!(written["transform3d"], json!(pin.property_diff.transform3d));
+        }
+        assert_eq!(
+            fs::read_to_string(dir.0.join(patch.path)).unwrap(),
+            patch.css
+        );
+    }
+    drop(store);
+    let reopened = dir.store();
+    assert_eq!(reopened.pins.borrow()[0], dom);
+    assert_eq!(&reopened.pins.borrow()[1..], pins.as_slice());
+    assert_eq!(reopened.resolve(&pins[0].slug).unwrap().color, Color::Sage);
+}
+
+#[test]
+fn invalid_native_targets_fail_before_updating_store() {
+    let pins: Vec<Value> =
+        serde_json::from_str(include_str!("../../scripts/fixtures/native-pins.json")).unwrap();
+    let dir = Fixture::new();
+    let store = dir.store();
+    for (index, key, value) in [
+        (0, "path", json!([])),
+        (0, "dpi", json!(0)),
+        (0, "windowHandle", json!("0x00")),
+        (0, "windowHandle", json!("0x00000000000000001")),
+        (0, "version", json!(2)),
+        (1, "sceneId", json!("")),
+        (1, "faceIndex", json!(-1)),
+        (1, "normal", json!([0, 0, 0])),
+        (1, "version", json!(2)),
+    ] {
+        let mut data = pins[index].clone();
+        data["target"][key] = value;
+        assert!(store.upsert(serde_json::from_value(data).unwrap()).is_err());
+    }
+    let mut sensitive = pins[0].clone();
+    sensitive["target"]["value"] = json!("redacted");
+    assert!(serde_json::from_value::<PinRecord>(sensitive).is_err());
+    for change in [json!({"color":"#fbfbfb"}), json!({"wireframe":false})] {
+        let mut data = pins[1].clone();
+        data["propertyDiff"]["transform3d"] = change;
+        assert!(store.upsert(serde_json::from_value(data).unwrap()).is_err());
+    }
+    let mut snapshot = pins[1].clone();
+    snapshot["target"]
+        .as_object_mut()
+        .unwrap()
+        .remove("objectTransform");
+    let proposed = serde_json::from_value::<PinRecord>(snapshot.clone()).unwrap();
+    assert!(store.upsert(proposed).is_err());
+    snapshot["propertyDiff"] = json!({});
+    let note: PinRecord = serde_json::from_value(snapshot.clone()).unwrap();
+    assert!(json!(note)["target"].get("objectTransform").is_none());
+    assert_eq!(
+        serde_json::from_value::<PinRecord>(json!(note)).unwrap(),
+        note
+    );
+    assert!(patch::validate(&note).is_ok());
+    for mut data in pins {
+        data["propertyDiff"] = json!({"typography":{"fontSize":36}});
+        assert!(store.upsert(serde_json::from_value(data).unwrap()).is_err());
+    }
+    assert!(store.pins.borrow().is_empty());
+}
+
+#[test]
 fn rejects_traversal_and_css_escape_attempts() {
     for name in [
         "../bad.png",

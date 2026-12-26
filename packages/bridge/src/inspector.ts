@@ -4,6 +4,12 @@ import { meshAnchor, meshRect, raycast, resolveMesh, type ThreeHit } from './thr
 
 export type Hit = DomHit | ThreeHit
 
+// Only web targets have an anchor that can be projected into this page.
+// Desktop and Blender coordinates belong to their own surfaces.
+export function isPageTarget(target: Target): target is Hit['target'] {
+  return target.kind === 'web-dom' || target.kind === 'threejs-3d'
+}
+
 export function hitRect(hit: Hit) {
   return 'mesh' in hit ? meshRect(hit) : domRect(hit.element)
 }
@@ -16,6 +22,7 @@ export function anchor(hit: Hit) {
 }
 
 export function resolveHit(target: Target): Hit | null {
+  if (!isPageTarget(target)) return null
   if (target.kind === 'web-dom') return resolveDom(target)
   const context = window.__PINPOINT_THREE__
   return context ? resolveMesh(context, target) : null
@@ -66,7 +73,9 @@ export function connectInspector({ inspecting, onHover, onLock, layer }: Inspect
       layer?.receive({ type: 'hover', target: hit.target, rect: hitRect(hit) })
     })
   }, capture)
-  document.documentElement.addEventListener('pointerleave', clear, { signal: controller.signal })
+  document.documentElement.addEventListener('pointerleave', () => {
+    if (inspecting()) clear()
+  }, { signal: controller.signal })
   window.addEventListener('pointerdown', event => {
     if (inspecting() && inspectable(event)) {
       event.stopImmediatePropagation()

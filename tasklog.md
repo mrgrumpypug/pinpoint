@@ -1,4 +1,37 @@
-# Pinpoint v0.1 handoff
+# Pinpoint v0.2 handoff
+
+**26 December 2026** · [public main](https://github.com/mrgrumpypug/pinpoint) · [website](https://mrgrumpypug.github.io/pinpoint/) · [hosted checks](https://github.com/mrgrumpypug/pinpoint/actions)
+
+This checkpoint adds read-only Windows UI Automation, Blender surface notes and reviewed transforms, a more tactile keyboard-accessible HUD, a public sample and a [SmartUI / MentorHUD handoff](docs/ecosystem-pinpoint-mentorhud.md). Keep the core usable offline, with no OCR or required AI connection. The [RAM policy](AGENTS.md) remains in force. Before continuing, read the project instructions and inspect the current diff.
+
+## What changed
+
+| Area | Entry points and decisions |
+| --- | --- |
+| Windows | [UIA worker](src-tauri/src/uia/mod.rs), [desktop event client](src/uia.ts) and [native editor](src/NativeProperties.tsx). Start `pnpm desktop`, hover a control and press **Alt+Shift+U**. Review and save the draft. Locate checks the original window and control. |
+| Blender | [Launcher](scripts/blender.mjs) and [companion at 9e2bcfd](https://github.com/mrgrumpypug/pinpoint-blender/tree/9e2bcfd94fd4ab69b0d102b07e0312ed8161fef0). With sibling checkouts run `pnpm blender --online-mode`. This allows networking for that Blender session. Capture a local XYZ mesh, edit in Pins, then Refresh and Apply in Blender. The user saves the scene. The approved GPL exception applies solely to the independent companion and its tests. |
+| Protocol | [Shared schemas](packages/shared/src/index.ts), [Serde records](src-tauri/src/schema.rs), [writeback](src-tauri/src/patch.rs) and [MCP](packages/mcp/src/server.ts). Mixed records retain v0.1 data. Filter by `kind`. Old clients cannot read the new native kinds. |
+| Interface | [HUD](src/PinpointHUD.tsx), [notes and search](src/StickyNoteLayer.tsx) and [Playground](playground/main.tsx). Search appears at six notes. The [observer fixture](scripts/fixtures/layer.tsx) demonstrates the event seam, including reopening a saved target before geometry. |
+| Public assets | [README](README.md), [site](site/), [visual references](docs/design.md) and [terms](docs/terms-and-privacy.md). Only static site files go to Pages. No access to a visitor's local daemon. |
+
+## Local release verification on Windows
+
+| Command | Result |
+| --- | --- |
+| `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm build` | Passed. 30 unit and protocol tests. The production injector, Playground and MCP built successfully. Rollup removed misplaced dependency annotations. |
+| `node scripts/check-licenses.mjs` | Passed. 128 npm entries and 425 locked Cargo dependencies. 27 documented Tauri transitive exceptions. No GPL-family license selected in the host. |
+| Cargo with `--manifest-path src-tauri/Cargo.toml` | Check and test passed. 15 desktop tests passed, with two interactive fixtures reserved for the Windows test. 12 headless tests passed. Formatting, Clippy with warnings denied and the embedded custom-protocol build check passed. |
+| `pnpm test:windows` | Passed. Disposable controls exercised identity, privacy, movement, draft, save, reopen, attached and detached states. The test delivered WM_HOTKEY to its own registered manager. Physical keyboard delivery remains a manual check. |
+| `pnpm test:blender` | Passed on Blender 5.3 with a temporary workspace. Real host save, proposal, explicit Apply, stale and locked guards, linked data, scene reload. Separate factory viewport test verified pick, orbit, bookmark and Undo. |
+| `pnpm smoke` | 10 passed in 29.8 seconds. Includes an isolated local host, Chromium, MCP, injection, native exports, keyboard and search, the passive observer and the public sample. Site layouts reviewed from 320 to 1440 px. |
+
+A short developer build drag sample recorded 143 animation-frame callbacks per second over 240 intervals and 34,775,040 bytes (33.2 MiB) of host working set. This excludes WebView2 subprocesses and does not measure sustained presentation rate. No memory admission thresholds were added.
+
+The installed `agy mcp add --help` and registration helper dry run matched the [setup guide](README.md#connect-antigravity). No global editor configuration changed. Native mention completion in a connected IDE remains unverified. For the next project, use the [first exercise and its test](docs/ecosystem-pinpoint-mentorhud.md) in a separate prototype. No learning or tracking features ship here.
+
+---
+
+# Pinpoint v0.1 handoff · historical record
 
 **26 December 2026** · [mrgrumpypug/pinpoint](https://github.com/mrgrumpypug/pinpoint) · public · `main`
 

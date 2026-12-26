@@ -12,6 +12,18 @@ Rust owns the workspace store, asset staging, deterministic patch export, hotkey
 
 The Node MCP process speaks stdio to the editor and HTTP to the daemon. Offline reads use the same local JSON array. Resolve and file mutations go through the running authority. The schema and protocol live in [schema-and-mcp.md](schema-and-mcp.md).
 
+## Native targets have their own coordinate systems
+
+The Windows desktop build registers **Alt+Shift+U**. A dedicated worker opens a multithreaded COM apartment, hit-tests a physical cursor sample and returns serializable identity and geometry. A bounded queue and timeout protect the webview from a slow provider. COM objects drop before their apartment. Only the trusted main window receives the capture draft. The locate command accepts a saved slug and rechecks the full window and control identity. A successful result flashes a temporary outline. The client never invokes a control pattern. Headless and non-Windows builds omit the worker.
+
+The [independent Blender companion](https://github.com/mrgrumpypug/pinpoint-blender) runs inside Blender. It raycasts a surface, saves a pin through HTTP and projects the local point inside the viewport. The Pinpoint checkout contains the data contract, client controls and a launcher for a separately installed script. Changing a proposal in the HUD has no effect on a scene until the user refreshes and approves it inside Blender. The host never writes a scene file.
+
+The web badge layer resolves only DOM and Three.js pins. Windows and Blender records belong in the pin list and native properties editor. For all adapters, prefer a detached state to a speculative match. Geometry is a capture snapshot and never grants authority to act on a control.
+
+## Public presentation
+
+[The site](site/) is independent of the app bundle. GitHub Pages receives only this directory. The interactive sample operates on a local image in the visitor's tab, with no network connections from JavaScript. Pinpoint workspace files, personal scenes, the control worker and the MCP server stay outside the deployment. See [terms and privacy](docs/terms-and-privacy.md).
+
 ## Performance
 
 Use animation-frame scheduling for pointer movement and projection. Persist on edits, avoid IPC for hover frames, dispose listeners and GPU objects on teardown. Treat frame rate and host RSS as profiling targets.

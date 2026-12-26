@@ -11,3 +11,8 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 .playwright-cli/
+__pycache__/
+*.py[cod]
+*.blend
+*.blend[0-9]*
+*.blend@

@@ -12,8 +12,22 @@ function stagedPaths({ propertyDiff: { typography, media } }: PinRecord) {
 
 export function describePin(pin: PinRecord) {
   const { x, y, width, height } = pin.geometry.delta
+  const { target } = pin
+  if (target.kind === 'windows-uia') {
+    const leaf = target.path.at(-1)!
+    const bounds = target.physicalBounds
+    const summary = [target.executable, leaf.automationId || leaf.name || leaf.className,
+      'UIA ' + leaf.controlType, bounds.width + ' × ' + bounds.height + ' physical px', target.dpi + ' DPI']
+      .filter(Boolean).join(' · ')
+    return { pin, summary, stagedPaths: {} }
+  }
   const fields = Object.entries(pin.propertyDiff)
     .flatMap(([group, values]) => Object.keys(values).map(name => `${group}.${name}`))
+  if (target.kind === 'blender-3d') {
+    const summary = [target.sceneName, target.objectPath, 'Face ' + target.faceIndex,
+      'World (' + target.worldPoint.join(', ') + ')', ...fields].join(' · ')
+    return { pin, summary, stagedPaths: {} }
+  }
   const summary = [`Δx ${x}, Δy ${y}, Δw ${width}, Δh ${height} px`, ...fields].join(' · ')
   return { pin, summary, stagedPaths: stagedPaths(pin) }
 }
@@ -26,7 +40,8 @@ function fontName(value: string) {
 /** Mirror the Rust writeback format for read-only previews, even when offline. */
 export function exportPatch(pin: PinRecord) {
   const { target, propertyDiff, geometry: { after, delta } } = pin
-  if (target.kind === 'threejs-3d') {
+  if (target.kind === 'windows-uia') return { target, geometry: pin.geometry }
+  if (target.kind === 'threejs-3d' || target.kind === 'blender-3d') {
     return { target, transform3d: propertyDiff.transform3d ?? {} }
   }
   if (!target.selector.trim() || /[\u0000-\u001f\u007f;{}@/<]/.test(target.selector)) {

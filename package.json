@@ -1,7 +1,7 @@
 {
   "name": "pinpoint",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE.md",
   "packageManager": "pnpm@11.24.0",
@@ -17,12 +17,16 @@
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "playground": "node scripts/playground.mjs",
     "desktop": "node scripts/playground.mjs --desktop",
+    "blender": "node scripts/blender.mjs",
+    "test:blender": "node scripts/blender.mjs --test",
+    "test:windows": "node scripts/test-windows.mjs",
     "smoke": "pnpm build:mcp && pnpm build:hud && playwright test",
     "licenses": "node scripts/check-licenses.mjs"
   },
   "dependencies": {
-    "@pinpoint/shared": "workspace:*",
     "@pinpoint/bridge": "workspace:*",
+    "@pinpoint/shared": "workspace:*",
+    "@tauri-apps/api": "^2.13.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "three": "^0.188.0"

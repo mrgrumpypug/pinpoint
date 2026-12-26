@@ -20,8 +20,8 @@ test.beforeAll(async () => {
   workspace = join(directory, 'project')
   home = join(directory, 'profile')
   await Promise.all([mkdir(workspace), mkdir(home)])
-  host = await startPlayground({ workspace, home })
-  client = new Client({ name: 'pinpoint-playground', version: '0.1.0' })
+  host = await startPlayground({ workspace, home, watch: false })
+  client = new Client({ name: 'pinpoint-playground', version: '0.2.0' })
   await client.connect(new StdioClientTransport({
     command: process.execPath, args: [resolve('packages/mcp/dist/index.js')], cwd: directory,
     env: { PINPOINT_WORKSPACE: workspace, HOME: home, USERPROFILE: home },
@@ -120,7 +120,7 @@ test('resize, upload font, write CSS, resolve via MCP and recover offline', asyn
   await page.close()
   await host.stop()
   expect(await resource('pins')).toContainEqual(resolved)
-  host = await startPlayground({ workspace, home })
+  host = await startPlayground({ workspace, home, watch: false })
   expect(await (await fetch(api + '/pins')).json()).toContainEqual(resolved)
 })
 
@@ -245,4 +245,110 @@ test('the standalone script mounts on a plain page, persists a pin and restores 
   const css = await savePatch(page, 'serving-size')
   expect(css).toContain('display: inline-block')
   expect((await call('export_css_patch', { slug: 'serving-size' })).css).toBe(css)
+})
+
+test('native notes stay off the page and round-trip through the HUD, JSON patches and MCP', async ({ page, request }) => {
+  const native = JSON.parse(await readFile(new URL('./fixtures/native-pins.json', import.meta.url), 'utf8'))
+  for (const pin of native) {
+    const saved = await request.post(api + '/pins', { data: pin })
+    expect(saved.ok(), await saved.text()).toBeTruthy()
+    await button(page, 'Pins').click()
+    const row = button(page, '@' + pin.slug)
+    await expect(row).toHaveAttribute('data-adapter', pin.target.kind)
+    await expect(badge(page, pin.slug)).toHaveCount(0)
+    await row.click()
+    const editor = page.getByLabel('Pin editor', { exact: true })
+    const comment = 'Revised ' + pin.comment
+    await page.getByLabel('Comment').fill(comment)
+    await button(page, 'Properties').click()
+    if (pin.target.kind === 'windows-uia') {
+      await expect(editor).toContainText('Draft.exe')
+      await expect(editor).toContainText('144')
+      await expect(button(page, 'Locate control')).toHaveCount(0)
+    } else {
+      await expect(editor).toContainText('BearingMesh')
+      await expect(editor).toContainText('4, 0, 9')
+      await editor.getByRole('spinbutton', { name: 'Scale X', exact: true }).fill('-2')
+      await editor.getByRole('spinbutton', { name: 'Rotation Z', exact: true }).fill('90')
+      pin.propertyDiff.transform3d = { scale: [-2, 1, 1.25], rotation: [0, 0, Math.PI / 2] }
+    }
+    await expect(page.locator('[data-selection-box]')).toHaveCount(0)
+    const response = page.waitForResponse(r => r.url() === api + '/pins/' + pin.slug + '/writeback' && r.request().method() === 'POST')
+    await button(page, 'Export JSON').click()
+    const { path, css } = await (await response).json()
+    expect(path).toBe('.pinpoint/patches/' + pin.slug + '.json')
+    expect(await readFile(join(workspace, path), 'utf8')).toBe(css)
+    expect(JSON.parse(css)).toEqual(await call('export_css_patch', { slug: pin.slug }))
+    const updated = { ...pin, comment }
+    expect((await call('list_pins', { kind: pin.target.kind })).pins).toContainEqual(updated)
+    expect(await resource('pins/' + pin.slug)).toEqual(updated)
+    await button(page, 'Close').click()
+    await button(page, 'Pins').click()
+    await call('resolve_pin', { slug: pin.slug })
+    await expect(row).toHaveAttribute('data-color', 'sage')
+    await button(page, 'Pins').click()
+  }
+})
+
+test('a keyboard user can nudge a selection and find a mixed workspace pin', async ({ page, request }) => {
+  await button(page, 'Inspect').click()
+  await page.locator('#hero-title').click()
+  const frame = page.getByLabel('Move or resize selection')
+  await frame.press('ArrowRight')
+  await frame.press('Shift+ArrowDown')
+  await frame.press('Control+Shift+ArrowRight')
+  await expect.poll(async () => JSON.parse(await page.locator('#record-json').innerText()).geometry.delta)
+    .toMatchObject({ x: 1, y: 10, width: 10, height: 0 })
+  await page.keyboard.press('Escape')
+  const [, pin] = JSON.parse(await readFile(new URL('./fixtures/native-pins.json', import.meta.url), 'utf8'))
+  for (let i = 0; i < 6; i++) {
+    const saved = await request.post(api + '/pins', {
+      data: { ...pin, slug: 'search-' + i, id: 'search-' + i, comment: 'Review part ' + i },
+    })
+    expect(saved.ok()).toBeTruthy()
+  }
+  await button(page, 'Pins').click()
+  const search = page.getByRole('searchbox', { name: 'Search pins' })
+  await search.fill('no-such-note')
+  await expect(page.getByText('No matching pins')).toBeVisible()
+  await search.press('Escape')
+  await expect(search).toHaveValue('')
+  await search.fill('Blender #3d @search-4')
+  await expect(button(page, '@search-4')).toBeVisible()
+  await expect(button(page, '@search-3')).toHaveCount(0)
+  await search.press('Enter')
+  await expect(page.getByLabel('Comment')).toHaveValue('Review part 4')
+  await expect(page.locator('[data-selection-box]')).toHaveCount(0)
+})
+
+test('a passive overlay can observe, clear, reopen and dispose a semantic selection', async ({ page }) => {
+  await page.goto('/scripts/fixtures/layer.html')
+  await page.getByText('Local', { exact: true }).waitFor()
+  const heading = page.locator('#fixture-heading')
+  const events = () => page.evaluate(() => window.observer.messages)
+  await button(page, 'Inspect').click()
+  await heading.hover()
+  const target = { kind: 'web-dom', selector: '#fixture-heading' }
+  await expect.poll(async () => (await events()).at(-1)).toMatchObject({ type: 'hover', target })
+  await heading.click()
+  await expect.poll(async () => (await events()).slice(-2)).toMatchObject([
+    { type: 'lock', target }, { type: 'geometry', geometry: { delta: { x: 0 } } },
+  ])
+  await page.getByLabel('Move or resize selection').press('Shift+ArrowLeft')
+  await expect.poll(async () => (await events()).at(-1)).toMatchObject({ type: 'geometry', geometry: { delta: { x: -10 } } })
+  await button(page, 'Note').click()
+  await page.getByLabel('Slug').fill('overlay-example')
+  await button(page, 'Save pin').click()
+  await expect(badge(page, 'overlay-example')).toBeVisible()
+  await button(page, 'Close').click()
+  expect((await events()).at(-1).type).toBe('clear')
+  await badge(page, 'overlay-example').click()
+  await expect.poll(async () => (await events()).slice(-2)).toMatchObject([
+    { type: 'lock', target }, { type: 'geometry', geometry: { delta: { x: -10 } } },
+  ])
+  await page.evaluate(() => window.observer.stop())
+  expect(await page.evaluate(() => window.observer.isDisposed())).toBe(true)
+  const before = await events()
+  await heading.click()
+  expect(await events()).toEqual(before)
 })

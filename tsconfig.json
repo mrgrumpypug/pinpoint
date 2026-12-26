@@ -23,6 +23,7 @@
     "inject.tsx",
     "src",
     "playground",
+    "scripts/fixtures/layer.tsx",
     "packages/*/src",
     "packages/*/test",
     "vite.config.ts",
