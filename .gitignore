@@ -1,0 +1,12 @@
+node_modules/
+dist/
+target/
+.pinpoint/
+.env
+.env.*
+*.log
+.DS_Store
+src-tauri/gen/
+playwright-report/
+test-results/
+*.tsbuildinfo
