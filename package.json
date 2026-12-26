@@ -10,7 +10,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test \"packages/**/*.test.ts\" \"src/**/*.test.ts\"",
+    "test": "tsx --test \"packages/**/*.test.ts\" \"src/**/*.test.ts\" \"scripts/*.test.mjs\"",
     "build": "pnpm build:mcp && vite build",
     "build:mcp": "pnpm --filter @pinpoint/mcp build",
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
@@ -28,7 +28,6 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.60.0",
-    "@tailwindcss/vite": "^4.2.0",
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

@@ -38,7 +38,7 @@ HTTP at `http://127.0.0.1:47821`. Use JSON bodies and JSON responses except asse
 
 | Method | Path | Request → response |
 | --- | --- | --- |
-| GET | /health | → {ok:true} |
+| GET | /health | → {ok:true,workspace:string} with the absolute workspace path |
 | GET | /pins | → PinRecord[] |
 | POST | /pins | PinRecord → saved PinRecord (upsert by id) |
 | POST | /pins/{slug}/resolve | → updated PinRecord with resolved status and sage color |

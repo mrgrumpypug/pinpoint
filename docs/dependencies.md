@@ -1,0 +1,21 @@
+# Dependency decisions
+
+Use MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause or ISC for direct and transitive dependencies. This applies to build tooling as well. Choose an allowed license where a dependency offers alternatives. For example, the locked UEFI support packages `r-efi` 5.3.0 and 7.2.0 offer MIT, Apache-2.0 or LGPL-2.1-or-later. Pinpoint selects MIT and takes no LGPL license. No GPL, AGPL or LGPL obligation is accepted.
+
+## Approved Tauri exceptions • 26 December 2026
+
+The project owner authorized exceptions only for required transitive dependencies of Tauri v2. The checker verifies actual dependency reachability from Tauri, its builder or global shortcut plugin, excludes direct dependencies, and pins the exact name, version and license in [the policy](../scripts/license-policy.mjs). Upgrades need review.
+
+| Terms | Locked crates | Reason |
+| --- | --- | --- |
+| MPL-2.0 | cssparser 0.38.0, cssparser-macros 0.7.1, dtoa-short 0.3.5, selectors 0.41.0 | HTML and CSS parsing through tauri-utils and dom_query |
+| MPL-2.0 | option-ext 0.2.0 | Tauri platform directories through dirs-sys |
+| Zlib | foldhash 0.2.0, zlib-rs 0.6.10 | Hash collections and compression |
+| Apache-2.0 WITH LLVM-exception | target-lexicon 0.13.5 | Native build target detection |
+| Unicode-3.0 | icu_collections, icu_locale_core, icu_normalizer, icu_normalizer_data, icu_properties, icu_properties_data and icu_provider 2.4.0 | Internationalized URLs and identifiers |
+| Unicode-3.0 | litemap 0.8.3, potential_utf 0.1.6, tinystr 0.8.5, writeable 0.6.4, yoke and yoke-derive 0.8.4, zerofrom and zerofrom-derive 0.1.8, zerotrie 0.2.5, zerovec 0.11.9 and zerovec-derive 0.11.7 | Unicode data, strings and storage |
+| MIT AND Unicode-3.0 | unicode-ident 1.0.27 | Rust macro identifier tables, shared with Serde |
+
+Run `node scripts/check-licenses.mjs` after a frozen installation. It reads installed pnpm production, development and optional dependencies and Cargo's locked all-target metadata. A missing license, malformed expression or unapproved required term fails the check. Platform-specific npm packages are checked on their corresponding CI runners. Inspect a path with `cargo tree --manifest-path src-tauri/Cargo.toml --target all -i CRATE`.
+
+This repository distributes Pinpoint source. It does not vendor these crates. Preserve third-party license notices and source availability for covered dependencies when preparing a binary distribution.

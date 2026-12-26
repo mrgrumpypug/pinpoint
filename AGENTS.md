@@ -4,7 +4,7 @@ Codex, Antigravity and Cursor agents should read `tasklog.md`, `goal.md` and `sc
 
 - Zero OCR. Use DOM identities, geometry and scene intersections. No screenshot interpretation, coordinate guessing, remote inference or required AI connection.
 - Local editing, persistence and Direct Writeback must work with every MCP client disconnected.
-- Only permissive dependencies under MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause or ISC. Check the transitive graphs, including build tools. No GPL, AGPL or LGPL. Report exceptions, never mask a failed check.
+- Only MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause or ISC. The sole exceptions are the approved Tauri transitive crates in `docs/dependencies.md`. Check the transitive graphs, including build tools. No GPL, AGPL or LGPL use. Report exceptions, never mask a failed check.
 - The orchestrator owns root files, docs, workspace lock and `packages/shared`. Core owns `src-tauri`. Inspector owns `src` and `packages/bridge`. MCP owns `packages/mcp` and `.agents/mcp_config.json`. DX owns `playground`, `scripts` and `.github`. Coordinate changes to other paths via the orchestrator. Never stage or reset another agent's edits.
 - Follow `.agents/skills/pinpoint-ui-discipline/SKILL.md`. Keep adapters independent of rendering and tools.
 - Run `pnpm typecheck`, `pnpm test`, `pnpm build`, `node scripts/check-licenses.mjs`, `cargo check --manifest-path src-tauri/Cargo.toml` and `cargo test --manifest-path src-tauri/Cargo.toml`. Exercise the local smoke test after integration.

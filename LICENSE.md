@@ -16,7 +16,7 @@ Commercial use, paid redistribution, SaaS hosting, or charging users for any pro
 
 ## Dependencies and scope
 
-This is a source-available license. It is not MIT or an OSI-approved open-source license. Third-party components remain subject to their own terms. Repository policy requires permissive dependencies only (MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC). GPL, AGPL and LGPL dependencies are prohibited. No rights to third-party works are granted by this document.
+This is a source-available license. It is not MIT or an OSI-approved open-source license. Third-party components remain subject to their own terms. Repository policy requires MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause or ISC, with [documented exceptions](docs/dependencies.md) solely for required Tauri transitive crates. GPL, AGPL and LGPL use is prohibited without exception. No rights to third-party works are granted by this document.
 
 ## Termination and warranty
 
