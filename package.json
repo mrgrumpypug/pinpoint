@@ -17,7 +17,7 @@
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "playground": "node scripts/playground.mjs",
     "desktop": "node scripts/playground.mjs --desktop",
-    "smoke": "pnpm build:mcp && playwright test",
+    "smoke": "pnpm build:mcp && pnpm build:hud && playwright test",
     "licenses": "node scripts/check-licenses.mjs"
   },
   "dependencies": {

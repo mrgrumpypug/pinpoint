@@ -7,7 +7,7 @@ import type { PinRecord, PropertyDiff, Rect } from '@pinpoint/shared'
 import { persist, useConnection, writeback } from './connection'
 import { Icon, Mark } from './icons'
 import { clamp, freshPin, slugError } from './model'
-import { disposeFonts, previewFor, registerFont } from './preview'
+import { disposeFonts, PreviewHistory, previewFor, registerFont } from './preview'
 import { Properties } from './Properties'
 import { SelectionBox, useBounds } from './SelectionBox'
 import { NoteEditor, PinList, StickyNoteLayer } from './StickyNoteLayer'
@@ -48,6 +48,7 @@ function Instruments({ onPinsChange, onSelectionChange, layer }: PinpointHUDProp
   const [inspecting, setInspecting] = useState(false)
   const [hover, setHover] = useState<Hit | null>(null)
   const [session, select] = useState<Session | null>(null)
+  const [history] = useState(() => new PreviewHistory())
   const [note, setNote] = useState(false)
   const [list, setList] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -72,6 +73,7 @@ function Instruments({ onPinsChange, onSelectionChange, layer }: PinpointHUDProp
       active.preview?.restore()
       if (active.saved) active.preview?.apply(active.original)
     }
+    if (active?.saved) active.preview?.commit(history)
     setInspecting(false)
     setHover(null)
     setList(false)
@@ -129,10 +131,13 @@ function Instruments({ onPinsChange, onSelectionChange, layer }: PinpointHUDProp
       detach()
       window.removeEventListener('keydown', keydown)
       window.removeEventListener('pinpoint:toggle', toggle)
-      current.current?.preview?.restore()
-      disposeFonts()
     }
   }, [layer])
+  useEffect(() => () => {
+    current.current?.preview?.restore()
+    history.clear()
+    disposeFonts()
+  }, [history])
 
   const callbacks = useRef({ onPinsChange, onSelectionChange })
   callbacks.current = { onPinsChange, onSelectionChange }
@@ -165,6 +170,12 @@ function Instruments({ onPinsChange, onSelectionChange, layer }: PinpointHUDProp
 
   function edit(patch: Partial<PinRecord>) {
     notify('')
+    // Inline text has no transformable box. Preserve the display change in
+    // the patch so a saved resize works outside the live preview, too.
+    if (patch.geometry && pin && hit && !('mesh' in hit) &&
+        getComputedStyle(hit.element).display === 'inline') {
+      patch.propertyDiff = { ...pin.propertyDiff, layout: { ...pin.propertyDiff.layout, display: 'inline-block' } }
+    }
     select(active => active && active.pin.id === pin?.id ? { ...active, pin: { ...active.pin, ...patch } } : active)
   }
   function change(diff: PropertyDiff) {

@@ -234,6 +234,9 @@ pub fn render(pin: &PinRecord) -> Result<Patch> {
         number!("opacity", m.opacity, "");
     }
     if let Some(l) = &diff.layout {
+        if l.display.is_some() {
+            property("display", "inline-block");
+        }
         number!("padding", l.padding, "px");
         number!("margin", l.margin, "px");
         number!("gap", l.gap, "px");

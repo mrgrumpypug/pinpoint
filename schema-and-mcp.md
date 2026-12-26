@@ -24,7 +24,7 @@ type PinRecord = {
       letterSpacing?: number, lineHeight?: number, color?: string },
     media?: { src?: string, replacedSrc?: Asset, zoom?: number,
       objectPosition?: [number,number], objectFit?: 'cover'|'contain', borderRadius?: number, opacity?: number },
-    layout?: { padding?: number, margin?: number, gap?: number, backgroundColor?: string, borderRadius?: number },
+    layout?: { display?: 'inline-block', padding?: number, margin?: number, gap?: number, backgroundColor?: string, borderRadius?: number },
     transform3d?: { scale?: Vec3, rotation?: Vec3, color?: string, wireframe?: boolean }
   }
 }

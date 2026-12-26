@@ -37,6 +37,11 @@ values!(Color {
 values!(FontStyle { Normal, Italic });
 values!(TextTransform { None, Uppercase });
 values!(ObjectFit { Cover, Contain });
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub enum Display {
+    #[serde(rename = "inline-block")]
+    InlineBlock,
+}
 record!(CameraBookmark {
     position: Vec3,
     target: Vec3,
@@ -104,6 +109,7 @@ diff!(Media {
     opacity: f64
 });
 diff!(Layout {
+    display: Display,
     padding: f64,
     margin: f64,
     gap: f64,

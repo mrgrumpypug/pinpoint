@@ -4,7 +4,7 @@ import { PinRecord, type Geometry } from '@pinpoint/shared'
 import { raycast } from '@pinpoint/bridge'
 import { BoxGeometry, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene } from 'three'
 import { boxDelta, dragBox, HANDLES, slugError, uniqueSlug } from './model'
-import { previewFor } from './preview'
+import { PreviewHistory, previewFor } from './preview'
 
 const box = { x: 10, y: 20, width: 30, height: 40 }
 const geometry: Geometry = {
@@ -60,7 +60,10 @@ test('mesh previews isolate shared materials and restore the last saved appearan
     id: 'one', slug: 'box', color: 'slate', status: 'open', tags: [], comment: '',
     target: hit.target, geometry, propertyDiff: { transform3d: { color: '#ff0000', wireframe: true } },
   })
-  previewFor(hit).apply(pin)
+  const history = new PreviewHistory()
+  const first = previewFor(hit)
+  first.apply(pin)
+  first.commit(history)
   const saved = mesh.material
   assert.notEqual(saved, material)
   assert.equal(saved.color.getHexString(), 'ff0000')
@@ -72,4 +75,9 @@ test('mesh previews isolate shared materials and restore the last saved appearan
   next.restore()
   assert.equal(mesh.material.wireframe, true)
   assert.equal(mesh.material.color.getHexString(), 'ff0000')
+  let disposed = false
+  saved.addEventListener('dispose', () => { disposed = true })
+  history.clear()
+  assert.equal(mesh.material, material)
+  assert.equal(disposed, true)
 })

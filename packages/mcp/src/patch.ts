@@ -64,6 +64,7 @@ export function exportPatch(pin: PinRecord) {
   set('object-fit', media?.objectFit)
   set('border-radius', media?.borderRadius, 'px')
   set('opacity', media?.opacity)
+  set('display', layout?.display)
   set('padding', layout?.padding, 'px')
   set('margin', layout?.margin, 'px')
   set('gap', layout?.gap, 'px')

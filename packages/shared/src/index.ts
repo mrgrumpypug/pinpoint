@@ -41,7 +41,7 @@ export const Media = z.strictObject({
   objectFit: z.enum(['cover', 'contain']), borderRadius: num, opacity: num.min(0).max(1),
 }).partial()
 export const Layout = z.strictObject({
-  padding: num, margin: num, gap: num, backgroundColor: color, borderRadius: num,
+  display: z.literal('inline-block'), padding: num, margin: num, gap: num, backgroundColor: color, borderRadius: num,
 }).partial()
 export const Transform3d = z.strictObject({
   scale: Vec3, rotation: Vec3, color, wireframe: z.boolean(),

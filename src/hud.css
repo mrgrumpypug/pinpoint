@@ -89,8 +89,15 @@ kbd { color: #afb4be; padding: 2px 6px; background: var(--elevated); border: 1px
 .measurements span:first-child { background: var(--signal); color: white }
 .move, .handle { position: absolute; touch-action: none; user-select: none }
 .move { inset: 0; cursor: move }
-.handle { width: 18px; height: 18px; transform: translate(-50%, -50%); display: grid; place-content: center }
-.handle::after { content: ''; width: 10px; height: 10px; border: 1.5px solid var(--signal); background: white }
+/* On small elements, keep the corner hit areas clear of the edge midpoints. */
+.handle {
+  width: clamp(5px, 46%, 18px); height: clamp(5px, 46%, 18px);
+  transform: translate(-50%, -50%); display: flex; justify-content: center; align-items: center;
+}
+.handle::after {
+  content: ''; width: 10px; height: 10px; max-width: 100%; max-height: 100%;
+  border: 1.5px solid var(--signal); background: white; pointer-events: none;
+}
 .handle:hover::after { background: var(--signal) }
 .handle.corner::after { border-radius: 50% }
 [data-handle="n"], [data-handle="s"] { left: 50% }
