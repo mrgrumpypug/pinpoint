@@ -2259,12 +2259,17 @@ name = "pinpoint"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "futures-util",
  "serde",
  "serde_json",
+ "sha2",
  "tauri",
  "tauri-build",
  "tauri-plugin-global-shortcut",
  "tokio",
+ "tokio-tungstenite",
+ "tokio-util",
+ "tower",
 ]
 
 [[package]]

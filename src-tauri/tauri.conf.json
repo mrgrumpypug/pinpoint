@@ -8,7 +8,7 @@
     "frontendDist": "../dist"
   },
   "app": {
-    "windows": [{ "title": "Pinpoint", "width": 1360, "height": 900, "minWidth": 760, "minHeight": 580 }],
+    "windows": [{ "title": "Pinpoint", "width": 1360, "height": 900, "minWidth": 760, "minHeight": 580, "dragDropEnabled": false }],
     "security": { "csp": null }
   },
   "bundle": { "active": false, "icon": ["icons/icon.ico", "icons/icon.png"] }
