@@ -1,0 +1,46 @@
+name: Pinpoint
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@11.24.0
+      - run: rustup toolchain install stable --profile minimal --no-self-update
+      - run: rustup default stable
+      - name: Install Linux webview development packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev fonts-dejavu-core
+      - name: Install workspace (Windows)
+        if: runner.os == 'Windows'
+        run: ./scripts/install.ps1 -NoLaunch
+      - name: Install workspace (Unix)
+        if: runner.os != 'Windows'
+        run: bash scripts/install.sh --no-launch
+      - run: node scripts/check-licenses.mjs
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: cargo check --locked --manifest-path src-tauri/Cargo.toml
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - name: Install Chromium
+        if: runner.os == 'Linux'
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+      - name: Exercise HUD, Rust IPC, Direct Writeback and MCP
+        if: runner.os == 'Linux'
+        run: pnpm smoke
