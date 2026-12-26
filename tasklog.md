@@ -1,8 +1,8 @@
 # Pinpoint v0.1 handoff
 
-**26 December 2026** · [mrgrumpypug/pinpoint](https://github.com/mrgrumpypug/pinpoint) · private · `main`
+**26 December 2026** · [mrgrumpypug/pinpoint](https://github.com/mrgrumpypug/pinpoint) · public · `main`
 
-Implementation through `82969a3` passed all local gates on Windows. The hosted CI jobs were prevented from starting by GitHub account billing or spending limits. No editor settings, billing settings or repository visibility changes are required to use the local Playground.
+Implementation through `82969a3` passed all local gates on Windows. The repository is now public at the owner's request. Anonymous requests for the repository page and README both returned HTTP 200. The [source-available license](LICENSE.md) still applies.
 
 ## Run and inspect
 
@@ -48,7 +48,7 @@ The Windows Tauri debug window loaded the Playground, connected to the daemon, m
 
 ## Outstanding verification and v0.2
 
-- [GitHub Actions](https://github.com/mrgrumpypug/pinpoint/actions/runs/51895392678) rejected all three runners before execution, citing a recent payment failure or the account spending limit. Billing and visibility were left alone. Rerun the workflow after the account restriction is cleared. Native macOS and Linux remain unverified.
+- The [initial private run](https://github.com/mrgrumpypug/pinpoint/actions/runs/51895392678) was blocked by GitHub's billing check. After publication, the [public rerun](https://github.com/mrgrumpypug/pinpoint/actions/runs/51896442756/attempts/2) started executing on hosted runners. Billing settings were unchanged. See [Actions](https://github.com/mrgrumpypug/pinpoint/actions/workflows/ci.yml) for the latest per-platform results.
 - Validate native resource discovery and `@slug` completion in a connected Antigravity session. The stdio server works independently of IDE-specific mention support.
 - For v0.2, add a versioned Windows UI Automation target with stable element identity, bounds, DPI conversion and explicit detached-state tests. Keep discovery independent of overlay rendering.
 - For the Blender bridge, define scene and object identity plus local/world hit coordinates and view state. Exercise orbit, transform and reload against a real Blender scene using the same semantic adapter contract. Preserve zero OCR and local-only operation.
