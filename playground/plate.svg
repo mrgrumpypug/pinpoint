@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="580" viewBox="0 0 1000 580">
+  <title>Nine-blade iris, plate 01</title>
+  <defs>
+    <path id="blade" d="M-31-99 36-97Q144-89 237-14A239 239 0 0 0 166-172Q61-194-31-99" fill="#141619" stroke="#dc4f2b" stroke-width="2"/>
+    <path id="tick" d="M0-276V-256m27-19-2 12m29-8-3 12m29-5-4 12m30-6-7 18m30-5-6 11m30 5-7 10m29 7-8 9"/>
+    <g id="eighth"><use href="#tick"/><path d="M0-292V-244"/></g>
+  </defs>
+  <rect width="1000" height="580" fill="#d94e2a"/>
+  <g transform="translate(650 303) rotate(-17)">
+    <g fill="none" stroke="#f6dfc9" stroke-width="1.6">
+      <circle r="245"/><circle r="282"/><circle r="98"/><circle r="322" stroke-dasharray="3 7"/>
+      <use href="#eighth"/><use href="#eighth" transform="rotate(45)"/><use href="#eighth" transform="rotate(90)"/><use href="#eighth" transform="rotate(135)"/>
+      <use href="#eighth" transform="rotate(180)"/><use href="#eighth" transform="rotate(225)"/><use href="#eighth" transform="rotate(270)"/><use href="#eighth" transform="rotate(315)"/>
+    </g>
+    <use href="#blade"/><use href="#blade" transform="rotate(40)"/><use href="#blade" transform="rotate(80)"/><use href="#blade" transform="rotate(120)"/>
+    <use href="#blade" transform="rotate(160)"/><use href="#blade" transform="rotate(200)"/><use href="#blade" transform="rotate(240)"/><use href="#blade" transform="rotate(280)"/><use href="#blade" transform="rotate(320)"/>
+    <path d="M-350 0H350M0-340V340" fill="none" stroke="#f6dfc9" stroke-width="1.5" stroke-dasharray="7 5"/>
+  </g>
+  <g font-family="Arial,sans-serif" fill="#fff5df">
+    <text x="58" y="126" font-size="80" font-weight="bold" letter-spacing="-5">Iris.</text>
+    <path d="M62 164h204" stroke="#fff5df" stroke-width="2"/>
+    <text x="63" y="209" font-size="21" letter-spacing="3">FIG. 01</text>
+    <text x="62" y="482" font-size="27">Nine blades</text><text x="62" y="520" font-size="27">ƒ / 1.8 — 16</text>
+  </g>
+</svg>

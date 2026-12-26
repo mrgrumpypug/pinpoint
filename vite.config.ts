@@ -27,8 +27,29 @@ function hudStyles(): Plugin {
   }
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [hudStyles()],
-  server: { host: '127.0.0.1', port: 5173, strictPort: true },
-  build: { target: 'es2022' },
-})
+  optimizeDeps: { include: ['react-dom', '@pinpoint/shared > zod'] },
+  server: {
+    host: '127.0.0.1', port: 5173, strictPort: true,
+    // Rust can be rebuilding or running a locked .exe during a Vite session.
+    watch: { ignored: ['**/src-tauri/**', '**/.pinpoint/**', '**/test-results/**'] },
+    fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.pinpoint/**', '**/src-tauri/target/**'] },
+  },
+  define: mode === 'inject' ? { 'process.env.NODE_ENV': '"production"' } : {},
+  build: mode === 'inject' ? {
+    target: 'es2022',
+    outDir: 'dist/inject',
+    lib: { entry: 'inject.tsx', name: 'Pinpoint', formats: ['iife'], fileName: () => 'pinpoint.js' },
+  } : {
+    target: 'es2022',
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (/\/three\/build\/three\.core/.test(id)) return 'geometry'
+          if (id.includes('/three/')) return 'renderer'
+        },
+      },
+    },
+  },
+}))

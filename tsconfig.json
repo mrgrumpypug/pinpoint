@@ -20,6 +20,7 @@
     ]
   },
   "include": [
+    "inject.tsx",
     "src",
     "playground",
     "packages/*/src",

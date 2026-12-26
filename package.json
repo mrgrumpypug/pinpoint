@@ -11,12 +11,13 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "tsx --test \"packages/**/*.test.ts\" \"src/**/*.test.ts\" \"scripts/*.test.mjs\"",
-    "build": "pnpm build:mcp && vite build",
+    "build": "pnpm build:mcp && vite build && pnpm build:hud",
+    "build:hud": "vite build --mode inject",
     "build:mcp": "pnpm --filter @pinpoint/mcp build",
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "playground": "node scripts/playground.mjs",
     "desktop": "node scripts/playground.mjs --desktop",
-    "smoke": "playwright test",
+    "smoke": "pnpm build:mcp && playwright test",
     "licenses": "node scripts/check-licenses.mjs"
   },
   "dependencies": {
