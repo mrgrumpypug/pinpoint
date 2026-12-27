@@ -96,7 +96,7 @@ function reveal() {
   if (target instanceof HTMLDetailsElement) target.open = true
 }
 window.addEventListener('hashchange', reveal)
-document.querySelectorAll('.targets a').forEach(link => link.addEventListener('click', () => {
+document.querySelectorAll('.targets a[href^="#"]').forEach(link => link.addEventListener('click', () => {
   document.getElementById(link.hash.slice(1)).open = true
 }))
 reveal()

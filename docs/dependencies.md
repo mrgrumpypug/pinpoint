@@ -24,4 +24,8 @@ This repository distributes Pinpoint source. It does not vendor these crates. Pr
 
 The owner approved GPL-3.0-or-later for the standalone [pinpoint-blender](https://github.com/mrgrumpypug/pinpoint-blender) panel and its tests only. That separate checkout contains the Blender Python API calls. The main project neither bundles those scripts nor adds a GPL dependency. Its optional launcher uses a local Blender executable and a separately installed script. The application exchanges [versioned JSON](../schema-and-mcp.md) over loopback. Keep the two projects and their distribution terms separate. See [Blender’s Python script FAQ](https://www.blender.org/support/faq/) and [license guidance](https://www.blender.org/about/license/).
 
-The landing page uses local CSS, system font fallbacks, original SVGs, original rendered pushpins and a capture of the project's own Playground. It includes no third-party analytics, brand artwork, font downloads or external runtime packages.
+## Website artwork
+
+The site serves its CSS, images and scripts locally. It uses system fonts, original rendered pushpins, a capture of Pinpoint’s Playground and the GrumpyPug footer signature. No analytics, font downloads or external runtime packages are required.
+
+The [artwork credits and notices](../site/icons/NOTICES.txt) cover the website and README. The Three.js icon, original transparent MCP favicon and Microsoft Fluent Desktop Cursor include their upstream MIT notices. WHATWG publishes the DOM icon under its [CC0 dedication for static artwork](https://github.com/whatwg/whatwg.org/blob/main/resources.whatwg.org/README.md). Blender’s square application icon comes from its [official logo kit](https://www.blender.org/about/logo/) and identifies the product in the list. The Blender mark remains the Foundation’s property. No Blender code or GPL dependency accompanies it. The software dependency policy is unchanged.

@@ -157,12 +157,20 @@ p code { color: var(--accent-ink) }
 #reset { margin-left: 9px }
 #hint { margin-top: 20px; font-size: 13px; color: var(--subtle) }
 #hint button { border-bottom: 1px dotted; font-family: var(--mono); color: var(--accent-ink); line-height: 1.15 }
-.targets { justify-content: space-evenly; padding: 20px 0; border-block: 1px solid var(--rule) }
-.targets a { flex: 1; position: relative; min-height: 50px; justify-content: center; gap: 11px; color: var(--nav); font-size: clamp(16px,1.35vw,18px); font-weight: 600; letter-spacing: -.024em }
+.targets { --mark: 32px; justify-content: space-evenly; padding: 20px 0; border-block: 1px solid var(--rule) }
+.targets > * { display: flex; align-items: center; flex: 1; position: relative; min-height: 50px; justify-content: center; gap: 10px; color: var(--nav); font-size: clamp(16px,1.35vw,18px); font-weight: 600; letter-spacing: -.024em }
 .targets a:hover { color: var(--ink) }
-.targets img { width: 32px; height: 32px; filter: drop-shadow(0 1px 1px #2118081c); transition: transform .16s }
-.targets a:is(:hover,:focus-visible) img { transform: translateY(-2px) }
-.targets a+a:before { content: ""; position:absolute; left:0; width:1px; height:26px; background:var(--rule) }
+.targets img { width: calc(var(--mark) * var(--scale,1)); height: var(--slot,auto); aspect-ratio: 1; object-fit: contain }
+.targets [href="#web"] { --scale: .85 }
+.targets [href="#three"] { --scale: 1.125 }
+.targets [href="#mcp"] { --scale: .91 }
+[data-theme="dark"] .mono-mark { filter: invert(1) }
+.fluent { filter: brightness(0) invert(40%) sepia(89%) saturate(1960%) hue-rotate(185deg) }
+[data-theme="dark"] .fluent { filter: brightness(0) invert(65%) sepia(75%) saturate(1500%) hue-rotate(178deg) }
+.blender-target { --scale: 1.1 }
+.blender-target a { min-height: 44px; justify-content: center }
+.blender-target a:first-child { width: 44px; margin-inline: -5px }
+.targets > *+*:before { content: ""; position:absolute; left:0; width:1px; height:26px; background:var(--rule) }
 .feature { padding-block: 108px 88px }
 .kicker { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: 14px; font-weight: 620 }
 h2 { font-size: clamp(34px,4.35vw,64px); line-height: 1.05; letter-spacing: -.057em }
@@ -215,8 +223,8 @@ dialog pre { max-height: 46dvh; overflow-y:auto; font-size: 14px }
   .demo { --side: 212px }
   .tools button { width:30px }
   .button { font-size: 14px; padding-inline: 16px; gap:8px }
-  .targets a { gap:7px; font-size:14px }
-  .targets img { width:26px; height:26px }
+  .targets { --mark:26px }
+  .targets > * { gap:7px; font-size:14px }
   .pairs,.install { gap:5% }
   .header-tools { gap:10px }
 }
@@ -238,10 +246,12 @@ dialog pre { max-height: 46dvh; overflow-y:auto; font-size: 14px }
   .colors { padding-right: 5px }
   #reset { margin-left: 5px }
   #dimensions { right:-22px }
-  .targets { padding:16px 0 }
-  .targets a { flex-direction:column; gap:4px; font-size:13px; min-height:64px }
-  .targets img { width:30px; height:30px }
-  .targets a+a:before { display:none }
+  .targets { --mark:30px; --slot:40px; padding:16px 0 }
+  .targets > * { flex-direction:column; gap:0; font-size:13px; min-height:70px }
+  .targets > a { padding-bottom:10px }
+  .blender-target a:first-child { min-height:40px }
+  .blender-target a:last-child { min-height:30px; width:100%; align-items:start }
+  .targets > *+*:before { display:none }
   .pairs,.install { grid-template-columns:1fr; gap:35px }
   .feature,.install { padding-block:58px }
   figure { margin-bottom: 38px }
@@ -261,7 +271,7 @@ dialog pre { max-height: 46dvh; overflow-y:auto; font-size: 14px }
 }
 @media (max-width: 510px) {
   .targets { flex-wrap:wrap; justify-content:center; row-gap:8px }
-  .targets a { flex:0 0 33.333% }
+  .targets > * { flex:0 0 33.333% }
 }
 @media (max-width: 430px) {
   header nav { display:none }

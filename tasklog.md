@@ -6,7 +6,9 @@ This checkpoint adds read-only Windows UI Automation, Blender surface notes and 
 
 ## Site polish · 27 December 2026
 
-The [landing page](site/index.html) now uses the GrumpyPug footer credit from Genie3D and original [illustrations](site/icons/) for the five links. The [README cover](docs/cover.png) uses the same icons. The [appearance switch](site/theme.js) follows the system until a visitor chooses light or dark. Browser storage is optional and saves only that preference. See the [design notes](docs/design.md) and [privacy guide](docs/terms-and-privacy.md). No desktop, bridge, protocol or dependency changes.
+The [landing page](site/index.html) now uses the GrumpyPug footer credit from Genie3D. The [appearance switch](site/theme.js) follows the system until a visitor chooses light or dark. Browser storage is optional and saves only that preference. See the [design notes](docs/design.md) and [privacy guide](docs/terms-and-privacy.md). No desktop, bridge, protocol or dependency changes.
+
+The owner requested official artwork in place of custom illustrations. The page and [README cover](docs/cover.png) now use the WHATWG DOM, Three.js, Blender and MCP marks and Microsoft’s Fluent Desktop Cursor for UI Automation. Keep the [source credits and notices](site/icons/NOTICES.txt) with the assets. The Blender icon opens blender.org and the text label still reveals local details. The [initial Linux run](https://github.com/mrgrumpypug/pinpoint/actions/runs/52054951539/job/160954481709) passed the website tests but timed out waiting for the Playground’s 3D pin after reload. The same test passed on the local rerun. Check the latest Actions run for the hosted result.
 
 On Windows, `pnpm typecheck`, `pnpm test` (30), `pnpm build`, `node scripts/check-licenses.mjs`, Cargo check and test with `--manifest-path src-tauri/Cargo.toml` (15 passed, two interactive fixtures skipped) and `pnpm smoke` (13 passed, including five [site tests](scripts/site.spec.mjs)) all passed. Checked both themes at 23 viewport widths from 320 to 1440 px, keyboard switching, blocked storage and forced colors. The Pages workflow publishes the static site on push to main.
 

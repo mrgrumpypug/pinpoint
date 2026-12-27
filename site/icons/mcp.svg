@@ -1,19 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <defs>
-    <linearGradient id="plug" x1="0" y1="0" x2=".85" y2="1">
-      <stop stop-color="#7ad7b5"/><stop offset=".55" stop-color="#32a386"/><stop offset="1" stop-color="#126853"/>
-    </linearGradient>
-    <linearGradient id="metal" x1="0" y1="0" x2="1" y2=".3">
-      <stop stop-color="#576778"/><stop offset=".5" stop-color="#d5dde9"/><stop offset="1" stop-color="#7d899b"/>
-    </linearGradient>
-  </defs>
-  <g transform="rotate(42 16 16)" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M16 24v4c0 3-2 5-5 5" stroke="#395965" stroke-width="4" fill="none"/>
-    <path d="M15.5 25v3c0 2-1.5 4-4.5 4" stroke="#93a4ae" stroke-width="1.5" fill="none"/>
-    <rect x="10.5" y="1.5" width="11" height="12" rx="2.5" fill="url(#metal)" stroke="#495e70" stroke-width="1.25"/>
-    <path d="M14 5v2m4-2v2" stroke="#25364b" stroke-width="1.9"/>
-    <path d="M8 11a1.8 1.8 0 0 1 1.8-1.8h12.4A1.8 1.8 0 0 1 24 11v9q0 5-5 5h-6q-5 0-5-5z" fill="url(#plug)" stroke="#146a58" stroke-width="1.2"/>
-    <path d="M9.3 18v-6a1.4 1.4 0 0 1 1.4-1.4h10.7" fill="none" stroke="#c0f6da" stroke-width="1.25" opacity=".8"/>
-    <path d="M13 16h6m-6 3h6" stroke="#e1fff6" stroke-width="1.6"/>
-  </g>
+<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_19_13)">
+<path d="M18 84.8528L85.8822 16.9706C95.2548 7.59798 110.451 7.59798 119.823 16.9706V16.9706C129.196 26.3431 129.196 41.5391 119.823 50.9117L68.5581 102.177" stroke="black" stroke-width="12" stroke-linecap="round"/>
+<path d="M69.2652 101.47L119.823 50.9117C129.196 41.5391 144.392 41.5391 153.765 50.9117L154.118 51.2652C163.491 60.6378 163.491 75.8338 154.118 85.2063L92.7248 146.6C89.6006 149.724 89.6006 154.789 92.7248 157.913L105.331 170.52" stroke="black" stroke-width="12" stroke-linecap="round"/>
+<path d="M102.853 33.9411L52.6482 84.1457C43.2756 93.5183 43.2756 108.714 52.6482 118.087V118.087C62.0208 127.459 77.2167 127.459 86.5893 118.087L136.794 67.8822" stroke="black" stroke-width="12" stroke-linecap="round"/>
+</g>
+<defs>
+<clipPath id="clip0_19_13">
+<rect width="180" height="180" fill="white"/>
+</clipPath>
+</defs>
 </svg>

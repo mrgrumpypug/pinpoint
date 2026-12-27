@@ -39,14 +39,20 @@ test('appearance can still be changed with browser storage blocked', async ({ pa
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'light')
 })
 
-test('the five illustrated links reveal their details and the footer credits the studio', async ({ page }) => {
+test('the official icons load, the five labels reveal their details and the footer credits the studio', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(entry.href)
   const targets = page.getByRole('navigation', { name: 'Supported targets' })
-  await expect(targets.getByRole('link')).toHaveText(['Web DOM', 'Three.js', 'Windows UIA', 'Blender', 'MCP'])
+  await expect(targets.locator('a[href^="#"]')).toHaveText(['Web DOM', 'Three.js', 'Windows UIA', 'Blender', 'MCP'])
+  const icons = targets.locator('img')
+  await expect(icons).toHaveCount(5)
+  await icons.evaluateAll(images => Promise.all(images.map(image => image.decode())))
+  const blender = targets.getByRole('link', { name: /Blender website/ })
+  await expect(blender).toHaveAttribute('href', 'https://www.blender.org/')
+  await expect(blender.locator('img')).toHaveAttribute('src', './icons/blender.png')
+  await expect(blender.locator('img')).toHaveJSProperty('naturalWidth', 128)
   for (const id of ['web', 'three', 'windows', 'blender', 'mcp']) {
     const link = targets.locator('a[href="#' + id + '"]')
-    await expect(link.locator('img')).toHaveJSProperty('naturalWidth', 32)
     await link.click()
     await expect(page.locator('#' + id + ' p')).toBeVisible()
   }
@@ -101,7 +107,7 @@ test('the site fits narrow screens and supports keyboard and reduced motion', as
   await page.goto(entry.href)
   for (const width of [320, 390, 540, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 })
-    const rows = await page.locator('.targets a').evaluateAll(links => {
+    const rows = await page.locator('.targets > *').evaluateAll(links => {
       const tops = links.map(link => link.getBoundingClientRect().top)
       return [...new Set(tops)].map(top => tops.filter(t => t === top).length)
     })
