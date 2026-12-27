@@ -4,6 +4,12 @@
 
 This checkpoint adds read-only Windows UI Automation, Blender surface notes and reviewed transforms, a more tactile keyboard-accessible HUD, a public sample and a [SmartUI / MentorHUD handoff](docs/ecosystem-pinpoint-mentorhud.md). Keep the core usable offline, with no OCR or required AI connection. The [RAM policy](AGENTS.md) remains in force. Before continuing, read the project instructions and inspect the current diff.
 
+## Site polish · 27 December 2026
+
+The [landing page](site/index.html) now uses the GrumpyPug footer credit from Genie3D and original [illustrations](site/icons/) for the five links. The [README cover](docs/cover.png) uses the same icons. The [appearance switch](site/theme.js) follows the system until a visitor chooses light or dark. Browser storage is optional and saves only that preference. See the [design notes](docs/design.md) and [privacy guide](docs/terms-and-privacy.md). No desktop, bridge, protocol or dependency changes.
+
+On Windows, `pnpm typecheck`, `pnpm test` (30), `pnpm build`, `node scripts/check-licenses.mjs`, Cargo check and test with `--manifest-path src-tauri/Cargo.toml` (15 passed, two interactive fixtures skipped) and `pnpm smoke` (13 passed, including five [site tests](scripts/site.spec.mjs)) all passed. Checked both themes at 23 viewport widths from 320 to 1440 px, keyboard switching, blocked storage and forced colors. The Pages workflow publishes the static site on push to main.
+
 ## What changed
 
 | Area | Entry points and decisions |

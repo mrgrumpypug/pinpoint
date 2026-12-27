@@ -2,6 +2,59 @@ import { test, expect } from '@playwright/test'
 
 const entry = new URL('../site/index.html', import.meta.url)
 const button = (page, name) => page.getByRole('button', { name, exact: true })
+
+test('appearance follows the system until a manual choice, while demo edits reset', async ({ page }) => {
+  const checkTheme = async dark => {
+    await expect(page.locator('html')).toHaveCSS('color-scheme', dark ? 'dark' : 'light')
+    await expect(button(page, 'Light mode')).toHaveAttribute('aria-pressed', String(!dark))
+    await expect(button(page, 'Dark mode')).toHaveAttribute('aria-pressed', String(dark))
+    await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', dark ? '#121316' : '#f6f4ef')
+  }
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto(entry.href)
+  await checkTheme(true)
+  await page.emulateMedia({ colorScheme: 'light' })
+  await checkTheme(false)
+  await button(page, 'Dark mode').press('Enter')
+  await checkTheme(true)
+  await button(page, 'Cobalt').click()
+  await page.reload()
+  await checkTheme(true)
+  await expect(button(page, 'Vermilion')).toHaveAttribute('aria-pressed', 'true')
+  await button(page, 'Light mode').press('Space')
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.reload()
+  await checkTheme(false)
+})
+
+test('appearance can still be changed with browser storage blocked', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {
+    get() { throw new DOMException('Storage disabled', 'SecurityError') },
+  }))
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto(entry.href)
+  await button(page, 'Dark mode').click()
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
+  await page.reload()
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light')
+})
+
+test('the five illustrated links reveal their details and the footer credits the studio', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(entry.href)
+  const targets = page.getByRole('navigation', { name: 'Supported targets' })
+  await expect(targets.getByRole('link')).toHaveText(['Web DOM', 'Three.js', 'Windows UIA', 'Blender', 'MCP'])
+  for (const id of ['web', 'three', 'windows', 'blender', 'mcp']) {
+    const link = targets.locator('a[href="#' + id + '"]')
+    await expect(link.locator('img')).toHaveJSProperty('naturalWidth', 32)
+    await link.click()
+    await expect(page.locator('#' + id + ' p')).toBeVisible()
+  }
+  const credit = page.getByRole('link', { name: 'Made with love by grumpypug' })
+  await expect(credit).toHaveAttribute('href', 'https://grumpypug.dev/en/')
+  await expect(credit.getByRole('img')).toHaveJSProperty('naturalWidth', 252)
+})
+
 test('public demo is self-contained, interactive and transparent about its local sample', async ({ page }) => {
   const unexpected = []
   page.on('request', request => {
@@ -46,8 +99,13 @@ test('public demo is self-contained, interactive and transparent about its local
 test('the site fits narrow screens and supports keyboard and reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(entry.href)
-  for (const width of [320, 390, 768, 1024, 1440]) {
+  for (const width of [320, 390, 540, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 })
+    const rows = await page.locator('.targets a').evaluateAll(links => {
+      const tops = links.map(link => link.getBoundingClientRect().top)
+      return [...new Set(tops)].map(top => tops.filter(t => t === top).length)
+    })
+    expect(rows).toEqual(width <= 510 ? [3, 2] : [5])
     await button(page, 'Reset sample').click()
     await button(page, 'Zoom in').click()
     await expect(button(page, 'Resize sample')).toBeInViewport()
