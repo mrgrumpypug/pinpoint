@@ -1,11 +1,11 @@
-[![Pinpoint v0.2 — Pin it. Pass it on. Web DOM, Three.js, Windows UIA, Blender and MCP](docs/cover.png)](https://mrgrumpypug.github.io/pinpoint/)
+[![Pinpoint v0.2 — Pin it. Pass it on. Web DOM, Three.js, Windows UIA, Blender and MCP](docs/cover.png)](https://pinpoint.grumpypug.dev/)
 
 <p align="center">
-  <a href="https://mrgrumpypug.github.io/pinpoint/"><strong>Try the interactive sample</strong></a> &nbsp;·&nbsp;
-  <a href="#open-the-playground">Install</a> &nbsp;·&nbsp;
-  <a href="#windows-controls">Windows</a> &nbsp;·&nbsp;
-  <a href="#blender-workflow">Blender</a> &nbsp;·&nbsp;
-  <a href="#connect-antigravity">MCP</a> &nbsp;·&nbsp;
+  <a href="https://pinpoint.grumpypug.dev/"><strong>Try the interactive sample</strong></a> &emsp;
+  <a href="#open-the-playground">Install</a> &emsp;
+  <a href="#windows-controls">Windows</a> &emsp;
+  <a href="#blender-workflow">Blender</a> &emsp;
+  <a href="#connect-antigravity">MCP</a> &emsp;
   <a href="https://github.com/mrgrumpypug/pinpoint/actions/workflows/ci.yml">Builds</a>
 </p>
 

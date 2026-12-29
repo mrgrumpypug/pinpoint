@@ -1,8 +1,16 @@
 # Pinpoint v0.2 handoff
 
-**26 December 2026** · [public main](https://github.com/mrgrumpypug/pinpoint) · [website](https://mrgrumpypug.github.io/pinpoint/) · [hosted checks](https://github.com/mrgrumpypug/pinpoint/actions)
+**26 December 2026** · [public main](https://github.com/mrgrumpypug/pinpoint) · [website](https://pinpoint.grumpypug.dev/) · [hosted checks](https://github.com/mrgrumpypug/pinpoint/actions)
 
 This checkpoint adds read-only Windows UI Automation, Blender surface notes and reviewed transforms, a more tactile keyboard-accessible HUD, a public sample and a [SmartUI / MentorHUD handoff](docs/ecosystem-pinpoint-mentorhud.md). Keep the core usable offline, with no OCR or required AI connection. The [RAM policy](AGENTS.md) remains in force. Before continuing, read the project instructions and inspect the current diff.
+
+## Custom domain and spacing · 29 December 2026
+
+The [public website](https://pinpoint.grumpypug.dev/) uses the existing [GitHub Pages workflow](.github/workflows/pages.yml). GitHub stores the custom domain in the repository’s Pages settings. Porkbun serves a single `pinpoint` CNAME pointing to `mrgrumpypug.github.io` with a 600-second TTL. Leave the apex, wildcard and other subdomains alone. The README, design guide and canonical link use the new HTTPS address.
+
+[Site styles](site/pinpoint.css) use spacing around the header, supported technologies, zoom and setup controls. Fine separators remain between adjacent expandable rows. The [README cover](docs/cover.png) follows the same treatment. The [site tests](scripts/site.spec.mjs) check the canonical URL. No application or protocol changes.
+
+Local checks passed on Windows with `pnpm typecheck`, `pnpm test` (30), `pnpm build`, `node scripts/check-licenses.mjs`, Cargo check and test with `--manifest-path src-tauri/Cargo.toml` (15 passed, two interactive fixtures skipped) and `pnpm smoke` (13 passed). Verified layouts from 320 to 1440 pixels in light and dark mode and keyboard focus in forced colors. To check a deployment, confirm that both the former Pages URL and plain HTTP redirect to the HTTPS site, then try the sample and its five target links.
 
 ## Site polish · 27 December 2026
 

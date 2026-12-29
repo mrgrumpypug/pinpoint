@@ -2,7 +2,7 @@
 
 The person reviewing an interface should be able to point directly to the change, then read the exact measurement before handing it off. A warm work surface carries the content. The tools sit in a graphite strip. A vermilion outline always marks the active selection, even when a note uses another color.
 
-[Try the sample](https://mrgrumpypug.github.io/pinpoint/) · [HUD styles](../src/hud.css) · [Playground](../playground/paper.css) · [Site styles](../site/pinpoint.css)
+[Try the sample](https://pinpoint.grumpypug.dev/) · [HUD styles](../src/hud.css) · [Playground](../playground/paper.css) · [Site styles](../site/pinpoint.css)
 
 ![The heading selected in a live local Playground session](../site/art/playground.png)
 
@@ -13,6 +13,7 @@ The person reviewing an interface should be able to point directly to the change
 - Use Instrument Sans, Inter and system sans fallbacks. Measurements and snippets use JetBrains Mono or local monospace with tabular digits. All surfaces work without downloading fonts.
 - Give raised controls a quiet top edge, a short shadow and a distinct pressed state. Recess text fields and segmented tracks. Reserve the strongest shadow for the floating editor. Keep the 52 px HUD clear of host controls. Use the grip or collapse action when the editor covers a target.
 - The site follows the system theme until the visitor chooses the sun or moon. Use warm paper by day and graphite at night. Keep the [GrumpyPug signature](../site/art/grumpypug.svg) in the footer.
+- Group the header, supported technologies, zoom tools and setup section with space. Keep fine rules between consecutive expandable rows and preserve focus outlines and selection handles.
 - Use the publishers’ [original icons](../site/icons/NOTICES.txt) for the DOM standard, Three.js, Blender and MCP. Microsoft’s Fluent Desktop Cursor represents UI Automation. Keep each label beside its mark or directly below on small screens. All five labels reveal Pinpoint details. The Blender app icon links to [Blender](https://www.blender.org/) separately. Keep the README cover in sync.
 - Keep visible keyboard focus, separate color names and pressed checks. Preserve square edge grips and round corner handles. Use Esc for dismissal and avoid decorative motion when reduced motion is requested.
 

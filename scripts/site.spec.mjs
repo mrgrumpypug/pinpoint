@@ -68,6 +68,7 @@ test('public demo is self-contained, interactive and transparent about its local
   })
   page.on('pageerror', error => unexpected.push(error.message))
   await page.goto(entry.href)
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://pinpoint.grumpypug.dev/')
   await button(page, 'Cobalt').click()
   await expect(page.locator('#pushpin')).toHaveAttribute('src', './art/cobalt.png')
   await button(page, 'Zoom in').click()

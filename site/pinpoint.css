@@ -55,7 +55,7 @@ code { font-size: .9em; overflow-wrap: anywhere }
 .skip:focus { top: 10px }
 .shell { width: min(1190px,89%); margin-inline: auto }
 header,nav,.brand,.button,.release,.actions,.offline,.targets,.targets a,footer,figcaption,.tools,.colors,.zoom,.platform,dialog>div { display: flex; align-items: center }
-header { height: 98px; gap: clamp(24px,4vw,60px); border-bottom: 1px solid var(--rule) }
+header { height: 98px; gap: clamp(24px,4vw,60px) }
 header a,.button,.release,.targets a,footer a { text-decoration: none }
 .brand { gap: 11px; font-size: 26px; font-weight: 720; letter-spacing: -.052em; margin-right: auto }
 .brand img { filter: drop-shadow(0 2px 2px #6b2a1c1c) }
@@ -152,13 +152,13 @@ p code { color: var(--accent-ink) }
 .colors button:nth-child(4) { --swatch: #44a577 }
 .colors button:nth-child(5) { --swatch: #8d95a6 }
 .colors button[aria-pressed=true]:before { outline: 1.6px solid #fff; outline-offset: 2px }
-.zoom { padding: 0 9px; border-inline: 1px solid #ffffff24 }
+.zoom { padding-inline: 10px }
 .zoom output { width: 47px; font-size: 14px; text-align: center }
 #reset { margin-left: 9px }
 #hint { margin-top: 20px; font-size: 13px; color: var(--subtle) }
 #hint button { border-bottom: 1px dotted; font-family: var(--mono); color: var(--accent-ink); line-height: 1.15 }
-.targets { --mark: 32px; justify-content: space-evenly; padding: 20px 0; border-block: 1px solid var(--rule) }
-.targets > * { display: flex; align-items: center; flex: 1; position: relative; min-height: 50px; justify-content: center; gap: 10px; color: var(--nav); font-size: clamp(16px,1.35vw,18px); font-weight: 600; letter-spacing: -.024em }
+.targets { --mark: 32px; justify-content: space-evenly; padding: 14px 0 }
+.targets > * { display: flex; align-items: center; min-height: 50px; justify-content: center; gap: 10px; color: var(--nav); font-size: clamp(16px,1.35vw,18px); font-weight: 600; letter-spacing: -.024em }
 .targets a:hover { color: var(--ink) }
 .targets img { width: calc(var(--mark) * var(--scale,1)); height: var(--slot,auto); aspect-ratio: 1; object-fit: contain }
 .targets [href="#web"] { --scale: .85 }
@@ -170,8 +170,7 @@ p code { color: var(--accent-ink) }
 .blender-target { --scale: 1.1 }
 .blender-target a { min-height: 44px; justify-content: center }
 .blender-target a:first-child { width: 44px; margin-inline: -5px }
-.targets > *+*:before { content: ""; position:absolute; left:0; width:1px; height:26px; background:var(--rule) }
-.feature { padding-block: 108px 88px }
+.feature { padding-top: clamp(68px,6.5vw,96px) }
 .kicker { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: 14px; font-weight: 620 }
 h2 { font-size: clamp(34px,4.35vw,64px); line-height: 1.05; letter-spacing: -.057em }
 .feature>p { margin: 18px 0 36px; max-width: 675px }
@@ -180,14 +179,14 @@ figure img { width: 100%; height: auto; aspect-ratio: 1440/900; display: block; 
 figcaption { justify-content: space-between; font-size: 12px; color: var(--subtle); margin-top: 14px }
 .pairs,.install { display: grid; grid-template-columns: 1fr 1fr; gap: 8% }
 h3 { font-size: 30px; letter-spacing: -.045em; margin-bottom: 14px }
-details { border-top: 1px solid var(--rule) }
+details + details { border-top: 1px solid color-mix(in srgb,var(--rule) 70%,transparent) }
 summary { list-style: none; cursor: pointer; font-size: 18px; font-weight: 580; letter-spacing: -.017em; display: flex; justify-content: space-between; padding: 18px 0 }
 summary::-webkit-details-marker { display:none }
 summary:after { content: "+"; color: var(--subtle); font-size: 24px; line-height: 1; font-weight: 400 }
 details[open] summary:after { content: "−" }
 details p { color: var(--muted); padding: 0 14px 20px 0; line-height: 1.65 }
 kbd { border: 1px solid var(--rule); border-bottom-width: 2px; padding: 1px 4px; border-radius: 5px; background: var(--raised); font-size: .85em }
-.install { padding-block: 80px; border-block: 1px solid var(--rule); align-items: center }
+.install { padding-block: clamp(76px,8vw,116px) clamp(58px,6vw,88px); align-items: center }
 .install>div,.pairs>div { min-width: 0 }
 .install p { margin: 20px 0; font-size: 17px }
 .guide { font-weight: 600 }
@@ -247,13 +246,13 @@ dialog pre { max-height: 46dvh; overflow-y:auto; font-size: 14px }
   #reset { margin-left: 5px }
   #dimensions { right:-22px }
   .targets { --mark:30px; --slot:40px; padding:16px 0 }
-  .targets > * { flex-direction:column; gap:0; font-size:13px; min-height:70px }
+  .targets > * { flex:1; flex-direction:column; gap:0; font-size:13px; min-height:70px }
   .targets > a { padding-bottom:10px }
   .blender-target a:first-child { min-height:40px }
   .blender-target a:last-child { min-height:30px; width:100%; align-items:start }
-  .targets > *+*:before { display:none }
   .pairs,.install { grid-template-columns:1fr; gap:35px }
-  .feature,.install { padding-block:58px }
+  .feature { padding-top:48px }
+  .install { padding-block:58px 42px }
   figure { margin-bottom: 38px }
   figure img { border-radius: 10px }
   figcaption span { display:none }
